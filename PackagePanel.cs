@@ -20,9 +20,9 @@ internal partial class Editor
         var info=Library;
         int? device=live==null?null:BitConverter.ToUInt16(live.Raw,4286);
         string comparison=device==null?"Sürüm karşılaştırması için pad’i oku.":
-            info.Firmware==device?"Cihaz ve kurulu paket aynı sürümde.":
-            info.Firmware>device?"Kurulu pakette daha yeni bir sürüm var.":"Cihazın sürümü paketten yeni.";
-        var pane=Stack(Title("SDTech paketi"),Space(7),Hint("Kurulu uygulamayı açmadan bu modele ait sürüm ve düzen bilgilerini okur."),Rule());
+            info.Firmware==device?"Cihaz ve yerel paket aynı sürümde.":
+            info.Firmware>device?"Yerel pakette daha yeni bir sürüm var.":"Cihazın sürümü paketten yeni.";
+        var pane=Stack(Title("SDTech paketi"),Space(7),Hint("Sürüm ve düzen bilgileri yerel paketten okunur. SDTech kurulumu gerekmez."),Rule());
         if(info.Error!="") pane.Children.Add(Hint(info.Error));
         else {
             pane.Children.Add(Stack(Text("SDTech Options   ·   "+info.Version,15,Ink,true),Space(9),

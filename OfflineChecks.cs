@@ -53,6 +53,40 @@ internal partial class Editor
             !PadInput.IsPad(@"\\?\HID#VID_0819&PID_D18B&MI_01#test"),"Klavye ayrımı");
         var key=map.Values.First();
         var slot=Enumerable.Range(0,16).First(i=>!local.Reserved(i));
+        var direct=new Editor {directions=new DialChoice?[3]};
+        Button SaveButton()=>Find<Button>(direct).Single(b=>
+            System.Windows.Automation.AutomationProperties.GetName(b)=="Cihaza kaydet");
+        direct.StartModel(PadModel.Primary,true);
+        direct.CaptureTestView("DosyaKaydi",960,560);
+        Require(!SaveButton().IsEnabled && direct.DirectChanges()==null,"Bağlantısız kayıt kapalı");
+        direct.LoadDevice(sample);
+        direct.SelectKey(key);
+        direct.CaptureTestView("DogrudanKaydet",960,560);
+        Require(SaveButton().IsEnabled && !SaveButton().IsDefault && direct.DirectChanges()==null,
+            "Doğrudan kayıt açık, kendiliğinden yazma yok");
+        var input=Find<ComboBox>(direct).Single();
+        input.SelectedIndex=0;
+        Require(direct.DirectChanges()==null && direct.pendingInput!=null,"Geçersiz atamayı koru");
+        input.SelectedIndex=30;
+        Require(direct.DirectChanges()?.Plan.Assignments==1 && direct.Pad.Keys[key]!=sample.Profile.Keys[key],
+            "Son tuş seçimi ara işlem gerektirmez");
+        direct.SelectKey(17);
+        direct.CaptureTestView("DugmeKaydi");
+        Find<Button>(direct).Single(b=>Equals(b.Content,"Medya")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Require(direct.DirectChanges()?.Plan.Assignments==2 && direct.Pad.Keys[17].Type==48,"Yön ve tuş birlikte");
+        direct.SelectKey(key);
+        direct.Go(2);direct.SelectEffect(5);
+        direct.hexBox!.Text="FF";
+        Require(direct.DirectChanges()==null && direct.colorPending,"Eksik renk diğer yazımları da engeller");
+        direct.hexBox.Text="F36232";
+        var directBatch=direct.DirectChanges();
+        Require(directBatch?.Plan is {Assignments:2,Global:true,Leds:1} && directBatch.Plan.SendsColor(key) &&
+            direct.Pad.Colors[key]=="F36232" && !Device.Writable,"Renk doğrudan kayda dahil");
+        direct.busy=true;
+        Require(direct.DirectChanges()==null,"İkinci yazma engellendi");
+        direct.busy=false;
+        direct.DetachPad();
+        Require(direct.DirectChanges()==null,"Bağlantı kopunca yazma engellendi");
         var before=editor.Pad.Serialize();
         foreach(int n in local.LockedKeys)
             Require(!editor.AssignQuick(n-1,new(32,0,4,0)),"Kilitli tuş");
@@ -178,6 +212,6 @@ internal partial class Editor
             editor.PrepareDraft(reset,"Test");editor.RevertDraft();
             Require(editor.Pad.Serialize()==prior && !Device.Writable,"Başlangıç taslağı geri alma");
         }
-        File.WriteAllText("offline-check.txt",$"OK · {PadModel.All.Length} model, {12-Enumerable.Range(0,12).Count(local.LedLocked)} tek LED ve geri alma, atama kilidi, doğrulanmış ham yedek, Efekt 06, 3 basma ve bırakma, 6 yön, 9 hücre ve tek atama adresi, oturum sayaçları, yeniden bağlantı, sanal USB, tek onayla karma yazma, her pakette kesinti ve geri alma, kilitli LED koruması, tek atama, kesintide salt okumaya dönüş, yönler, {map.Count} fiziksel tuş eşlemesi, taslak denetimi, engelli içe aktarma ve genel sürüm varsayılanları. {local.LockedKeys.Length} kilitli tuş, {local.ReservedMacros.Length} kilitli makro. USB bağlantısı açılmadı.");
+        File.WriteAllText("offline-check.txt",$"OK · {PadModel.All.Length} model, {12-Enumerable.Range(0,12).Count(local.LedLocked)} tek LED ve geri alma, atama kilidi, doğrulanmış ham yedek, Efekt 06, 3 basma ve bırakma, 6 yön, 9 hücre ve tek atama adresi, oturum sayaçları, yeniden bağlantı, sanal USB, doğrudan kayıt, tek onayla karma yazma, her pakette kesinti ve geri alma, kilitli LED koruması, tek atama, kesintide salt okumaya dönüş, yönler, {map.Count} fiziksel tuş eşlemesi, taslak denetimi, engelli içe aktarma ve genel sürüm varsayılanları. {local.LockedKeys.Length} kilitli tuş, {local.ReservedMacros.Length} kilitli makro. USB bağlantısı açılmadı.");
     }
 }

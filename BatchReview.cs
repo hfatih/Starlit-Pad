@@ -97,6 +97,13 @@ internal partial class Editor
         if(busy || replug!=null || !MatchesProfile || !ReferenceEquals(live,before) || snapshot!=Pad.Serialize()) {
             status="Profil veya taslak değişti. Değişiklikleri yeniden incele.";Render();return;
         }
+        await ApplyBatch(job,reverse);
+    }
+
+    private async Task ApplyBatch(Batch job,bool reverse)
+    {
+        if(!CanSaveDirect || !job.Plan.Changed || !job.Plan.Matches(live!)) return;
+        var before=live!;
         busy=true;status="Etkin profil yedekleniyor ve değişiklikler doğrulanıyor…";Render();
         try {
             var result=await Task.Run(()=>WriteConfirmed(true,()=>job.Plan.Apply(BackupDirectory)));
@@ -108,7 +115,9 @@ internal partial class Editor
                 status="Cihaz önceki ayarlara döndü. Taslağın korunuyor.";
             } else {
                 lastBatch=job with {Plan=job.Plan.Reverse()};
-                status=$"{job.Rows.Length} değişiklik yazıldı ve doğrulandı. Salt okuma açık.";
+                if(job.Skipped==0 && Pad.Name==live.Profile.Name && Differences().Count==0) dirty=false;
+                status=$"P{Pad.Active+1} · {job.Rows.Length} değişiklik cihaza kaydedildi ve doğrulandı."+
+                    (job.Skipped>0?$" {job.Skipped} renk gönderilmedi.":"");
             }
         } catch(Exception e) {
             DetachPad();status="Toplu işlem durdu. Cihazı yeniden oku.";

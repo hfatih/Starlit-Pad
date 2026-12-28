@@ -76,7 +76,7 @@ internal partial class Editor
         if(PadEdit.StripeRecord(raw)) {
             if(Pad.Mode!=6 || Pad.Hsv.Any(b=>b!=255) || Pad.Brightness!=raw![3] ||
                 Pad.Speed!=raw[4] || Pad.SingleColor!=false) {
-                panel.Children.Add(Stack(Space(12),Primary("06 önayarını taslağa al",()=>{
+                panel.Children.Add(Stack(Space(12),Hint("Cihaza kaydet ile bu önayarı hemen yazabilirsin."),Space(8),ActionButton("06 önayarını seç",()=>{
                     stripePreview=false;
                     SelectEffect(6,true);
                 })));

@@ -72,7 +72,8 @@ internal partial class Editor
         Topic("Efekti dene","Aydınlatma’da bir efekt seç. Tepki için pad çizimindeki tuşa tıkla. Önayarı getir ile cihazın bildirdiği değerleri taslağa al. Ekrandaki hareket yaklaşık bir önizlemedir.");
         Topic("Renk seçimi","Tek renk veya Tuşa özel modunda renk çarkını, RGB alanlarını veya renk kodunu kullan. Tuşa özel modunda sağ tık rengi örnekler. Rengi uygulamak için Enter’a bas.");
         Topic("Birlikte yaz","Makroyu taslağa ekle ve Atamalar’dan bir tuşa bağla. Farklar → Tümünü incele ile değişen atamaları, makroları ve ışıkları tek onayla yaz. İşlemden sonra Farklar’dan toplu yazmayı geri alabilirsin.");
-        Topic("Seçili atamayı yaz","Atamalar’da tuşu veya düğme hareketini seç. Taslağa işle → Yazmayı incele ile eski ve yeni işlevi karşılaştır. Yalnız bu atamayı yaz tek seferlik izin verir. Makro içeriği, ışıklar ve diğer atamalar korunur.");
+        Topic("Cihaza kaydet","Üst çubuktaki Cihaza kaydet, etkin profili yedekler ve desteklenen tüm değişiklikleri tek tıkla yazar. İşlem bitene kadar USB’yi çıkarma.");
+        Topic("Seçili atamayı yaz","Atamalar’da tuşu veya düğme hareketini seç. Seçimi uygula → Yazmayı incele ile eski ve yeni işlevi karşılaştır. Yalnız bu atamayı yaz tek seferlik izin verir. Makro içeriği, ışıklar ve diğer atamalar korunur.");
         Topic("Tuş testi","Cihaz → Tuş testi yalnız ön planda çalışır. Sayısal tuşları sırayla veya rastgele dene. Düğmelerin mevcut medya komutları Windows’ta çalışır, testte düğmelere dokunma.");
         Topic("Geri alma","Her yazımda etkin profil yedeklenir. Son yazımı Cihaz bölümünden geri alabilirsin. Bağlantı kesilirse önce yeniden oku. Yedeklerde özel tuş dizileri bulunabilir.");
         return Stack(toggle,Space(13),info,guide);

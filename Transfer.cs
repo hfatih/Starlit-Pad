@@ -45,7 +45,7 @@ internal partial class Editor
         void Update() {
             if(single!=null) single.Visibility=Visibility.Collapsed;
             if(slot==null && colorPending) {
-                info.Text="Yazmadan önce rengi taslağa uygula.";
+                info.Text="Üstteki Cihaza kaydet seçtiğin rengi de gönderir.";
                 submit.IsEnabled=false;
                 submit.Visibility=Visibility.Collapsed;
                 return;

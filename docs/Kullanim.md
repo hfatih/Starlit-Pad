@@ -8,15 +8,15 @@ Türkçe Windows düzenleyicisi. SDINNOVATION SIDE-KEYBOARD K12HUBN3, USB 0819:D
 
 Pad olmadan denemek için **Modeller → K12HUBN3 (0819:D18A) → Örnek düzeni aç** yolunu izle. Kısayollar ve renkler çevrimdışı bir taslakta açılır. Kendi ayarlarını okumadan önce saklamak istediğin taslağı kaydet.
 
-1. SDTech Options’ı kapatıp StarlitPad.exe dosyasını aç. Uygulama salt okuma modunda başlar. Bağlı K12HUBN3’e öncelik verir. Bu model yoksa tek desteklenen pad’i seçer ve etkin profili okur. Birden fazla aday varsa **Modeller** sekmesinden seç. Aynı kimlikte iki aygıtı ayırmak için birini çıkarmak gerekir. USB bağlı değilken **Taslak aç** kullanılabilir.
-2. Üst çubukta dairesel ok simgesi **Cihazdan oku** komutudur. **Taslağı kaydet** bir JSON dosyası oluşturur. **Cihazdan oku** etkin profilin tamamını yeniden yükler. Kaydedilmemiş değişiklikler varsa önce sorar.
-3. **Seçtiğin tuşu yazmak için** Atamalar’da tuşu, düğmenin ortasını veya yönünü seç. İşlevi seçip **Taslağa işle**. **Yazmayı incele** ekranında profili, hedefi, cihazdaki işlevi ve yeni atamayı karşılaştır. **Yalnız bu atamayı yaz** ile onay ver. Salt okumada bu izin tek işlem için geçerlidir. Hızlı atamada da aynı inceleme açılır. Makro atamak için o makronun cihazda kayıtlı ve taslakla aynı olması gerekir.
-4. **Cihaz → Bu bağlantıda yazmayı aç** yalnızca doğrulanmış ana model için kullanılabilir. Yeniden okuma, cihazda profil değiştirme, bağlantı değişikliği veya yeniden başlatma yazma iznini kapatır. Her yazma ayrıca onay ister. Onay penceresinde profili ve hedefi kontrol et. İşlem sırasında profili değiştirme, düğmelere dokunma ve USB kablosunu çıkarma.
-5. Yalnızca seçilen işlem gönderilir. Taslaktaki diğer değişiklikler korunur. Yazma sırasında hata çıkarsa uygulama cihazı yeniden okumanı ister. Bağlantı kesildiğinde kurtarma garanti edilemez.
+1. SDTech Options açıksa kapat. StarlitPad.exe dosyasını aç. Uygulama salt okuma modunda başlar. Bağlı K12HUBN3’e öncelik verir. Bu model yoksa tek desteklenen pad’i seçer ve etkin profili okur. Birden fazla aday varsa **Modeller** sekmesinden seç. Aynı kimlikte iki aygıtı ayırmak için birini çıkarmak gerekir. USB bağlı değilken **Taslak aç** kullanılabilir.
+2. Üst çubuktaki **Cihaza kaydet** etkin profili yedekler, desteklenen değişiklikleri hemen gönderir ve geri okur. Bu düğme son onaydır. Seçtiğin işlev veya geçerli renk de kayda katılır. Arada bir dosya veya onay penceresi açılmaz. Dairesel ok **Cihazdan oku**, klasör **Dosya aç**, aşağı ok **Dosyaya kaydet** komutudur. Dosya işlemleri JSON kullanır.
+3. **Yalnız seçtiğin tuşu yazmak için** Atamalar’da tuşu, düğmenin ortasını veya yönünü seç. İşlevi seçip **Seçimi uygula**. **Yazmayı incele** ekranında profili, hedefi, cihazdaki işlevi ve yeni atamayı karşılaştır. **Yalnız bu atamayı yaz** ile onay ver. Salt okumada bu izin tek işlem için geçerlidir. Hızlı atamada da aynı inceleme açılır. Makro atamak için o makronun cihazda kayıtlı ve taslakla aynı olması gerekir.
+4. **Cihaz → Bu bağlantıda yazmayı aç** yalnızca doğrulanmış ana model için kullanılabilir. Yeniden okuma, cihazda profil değiştirme, bağlantı değişikliği veya yeniden başlatma yazma iznini kapatır. **Cihaza kaydet** için bu izni ayrıca açman gerekmez. İşlem sırasında profili değiştirme, düğmelere dokunma ve USB kablosunu çıkarma.
+5. Tek tuş, tek LED veya tek makro komutları yalnız seçtiğin değişikliği gönderir. Yazma sırasında hata çıkarsa uygulama cihazı yeniden okumanı ister. Bağlantı kesildiğinde kurtarma garanti edilemez.
 
 ## Toplu yazma
 
-1. Etkin profili oku. Tuş, düğme, makro veya ışık değişikliklerini taslağa işle. Makroyu ve bağlantısını aynı taslakta hazırlayabilirsin.
+1. Etkin profili oku. Birkaç tuşu düzenlerken her hedef değişiminden önce **Seçimi uygula** ile seçimi koru. Son tuşta doğrudan **Cihaza kaydet** yeterli. Önce incelemek istiyorsan son seçim için de **Seçimi uygula** düğmesine bas.
 2. **Farklar → Tümünü incele** ile eski ve yeni değerleri karşılaştır. İşlem yalnız eşleşen K12HUBN3 V101 ve etkin profil için kullanılabilir. Onay ekranında **Vazgeç** başlangıçta odaktadır. Cihaz sekmesinde ayrıca izin açman gerekmez.
 3. Sayıyı kontrol edip yazma düğmesine bas. Uygulama etkin profilin yedeğini alır, değişen makroları boş alana yazar ve doğrular. Ardından atamalar, boşaltılacak yuvalar ve ışıklar işlenir. Her adımda ayarlar yeniden okunur. İşlem bitince salt okuma açılır.
 4. Bağlantı ve cihazdaki değerler değişmediyse **Farklar → Toplu yazmayı geri al** ile önceki cihaz durumuna dönebilirsin. Düzenlediğin taslak korunur.
@@ -44,7 +44,7 @@ Sayaçlar o oturumda denenen farklı hareketleri gösterir. Korumalı tuşlar to
 
 ## SDTech Options uyumluluğu
 
-- **Cihaz → SDTech sürümünü denetle** ile kurulu SDTech Options paketinin sürümünü ve K12HUBN3 için bildirdiği firmware sürümünü karşılaştır. Uygulama önce %LOCALAPPDATA%/Programs/SDTech Options/resources/app.asar konumuna bakar. **Paket seç** ile başka bir yerel kurulumdaki app.asar dosyasını gösterebilirsin. Denetim internetten sürüm indirmez. Betikler çalıştırılmaz. Gösterilen özet paketteki dosyaya aittir.
+- **Cihaz → SDTech sürümünü denetle** ile yerel SDTech Options paketinin sürümünü ve K12HUBN3 için bildirdiği firmware sürümünü karşılaştır. Uygulama önce %LOCALAPPDATA%/Programs/SDTech Options/resources/app.asar konumuna bakar. Kurulum yoksa `%LOCALAPPDATA%/StarlitPad/SDTech.path` dosyasındaki tek satırlık, sabit diskte bulunan `app.asar` dosyasının tam yolunu okur. **Paket seç** ile oturum için başka bir paket de açabilirsin. Denetim internetten sürüm indirmez. Betikler çalıştırılmaz. Gösterilen özet paketteki dosyaya aittir.
 - **Profiller → SDTech başlangıç düzenleri** bilinen V101 dosyasındaki iki eş kopyadan altı tuş tablosu okur. Listede değerleri incele, istersen düğmeleri de seç ve taslağa uygula. Etkin profil, yerel kilitler, makro içeriği ve RGB korunur. **Önceki atamalara dön**, atamaları yeniden düzenlemediysen son düzeni geri alır. Bu tablolar fabrika sıfırlamasının fiziksel sonucunu garanti etmez.
 - **Profiller → Yerel profiller** ile açık taslağı bilgisayarda altı konumdan birine kaydedebilirsin. Kaydedilen kopyanın profil numarası hedef konuma göre belirlenir. Bir kopyayı açmak salt okumaya döner ve USB profilini değiştirmez. Cihazla karşılaştırma için aynı profil numarası gerekir. Kayıtlar %LOCALAPPDATA%/StarlitPad/Profiller/0819-D18A altındadır.
 
@@ -82,11 +82,11 @@ K12HUBN3’ün üst bağlantı bölümü USB ağacını açar. Tuşlar ve düğm
 
 ## Atamalar
 
-- Tuşa, düğme ortasına veya yön okuna sağ tıklayarak **Hızlı atama** aç. İşlev ara, seçili hedefe tıkla veya sonucu pad’e sürükle. SDTech Options 1.0.3 kuruluysa işlev adlarını on ek dilde arayabilirsin. Menü ve uyarılar Türkçe kalır. Makrolar bu listeden bir defalık çalışmaya atanır. Diğer tekrar biçimleri için **Atamalar → Makro** kullan.
-- **Kısayol yakala** alanına tıkla ve klavyeden istediğin bileşimi gir. **Uygula** ile taslağa işle. Yalnızca alan odaktayken giriş alınır. Windows’a ayrılmış bileşimleri elle ayarla. Sekme tuşunu tek başına veya Shift ile kullanmak odağı taşır.
+- Tuşa, düğme ortasına veya yön okuna sağ tıklayarak **Hızlı atama** aç. İşlev ara, seçili hedefe tıkla veya sonucu pad’e sürükle. SDTech Options 1.0.3 paketi erişilebilirse işlev adlarını on ek dilde arayabilirsin. Menü ve uyarılar Türkçe kalır. Makrolar bu listeden bir defalık çalışmaya atanır. Diğer tekrar biçimleri için **Atamalar → Makro** kullan.
+- **Kısayol yakala** alanına tıkla ve klavyeden istediğin bileşimi gir. **Cihaza kaydet** ile doğrudan yaz veya **Uygula** ile düzenlemeye ekle. Yalnızca alan odaktayken giriş alınır. Windows’a ayrılmış bileşimleri elle ayarla. Sekme tuşunu tek başına veya Shift ile kullanmak odağı taşır.
 
 - Tuş yüzüne, düğmenin ortasına veya yön oklarından birine tıkla. Fareyi düğmenin üzerinde tutup tekerleği kaydırarak da yönü seçebilirsin. Basma, sol ve sağ hareketi ayrı kaydedilir. K12HUBN3 V101 için varsayılan oklar fiziksel çevirme yönlerini izler. Önceki sürümlerdeki taslakların ve yedeklerin ham tuş sırası korunur.
-- **Tuşlar**, **Medya**, **Fare**, **Kısayol**, **Pad** veya **Makro** seçip **Taslağa işle**. Cihazla fark varsa o atama için yazma seçeneği görünür. **Klavye** düğmesi ekran klavyesini açar. Bir tuşa tıkla veya onu pad üzerindeki hedefe sürükle. Etiketler fiziksel konumları gösterir. Üretilen karakteri Windows klavye düzeni belirler.
+- **Tuşlar**, **Medya**, **Fare**, **Kısayol**, **Pad** veya **Makro** seçip **Seçimi uygula**. Cihazla fark varsa o atama için yazma seçeneği görünür. **Klavye** düğmesi ekran klavyesini açar. Bir tuşa tıkla veya onu pad üzerindeki hedefe sürükle. Etiketler fiziksel konumları gösterir. Üretilen karakteri Windows klavye düzeni belirler.
 - **Tuşlar** bölümünde tek başına veya birlikte değiştirici seçebilirsin. Fn ikinci bir katman gerektirdiği için devre dışıdır. F13–F24 bu cihazın klavye raporundaki aralığın dışındadır.
 - 20 medya işlevi, beş fare düğmesi, altı Ctrl kısayolu ve üç güç işlevi bulunur. Güç düğmesi veya uyku atamasına basmak Windows oturumunu kesebilir.
 - **Pad** ile RGB aç/kapat, sonraki efekt, sonraki renk, parlaklık ve hız ayarı seç. **Dene** paneli ham kodu ve taslak efektine göre olası sonucu gösterir. **Sonraki profil** kısayolu yalnız taslakta. Profiller ekranında profil seçimi ayrı çalışır.
@@ -135,7 +135,7 @@ Eski taslak dosyalarının ham baytları korunur. Önceki sürümden gelen efekt
 
 **Tek LED** için hem cihaz hem taslak **Tuşa özel** modunda olmalı. Ekrandaki tuşu seç, rengi ayarla ve **Tuşa uygula** ile taslakta kontrol et. Yazma izni açıkken değişen LED için **Yalnız Tuş … rengini yaz** seçeneği görünür. Onay penceresi hedefi ve iki renk kodunu gösterir. Aynı anda başka taslak renkleri değişmiş olsa bile bu seçenek yalnız seçtiğin LED’i gönderir. Genel ışık modunu değiştirmek tüm pad’i etkiler.
 
-**Efekt 06** SDTech menüsünde görünmeyen bir V101 önayarıdır. Bir K12HUBN3 denemesinde tüm tuşlar sabit yandı. Önizlemede renk temsilidir. **06 önayarını taslağa al** yalnızca standart otomatik palet doğrulanırsa görünür. USB işleminde cihazın kendi önayarı aynen kullanılır. Önizleme tek başına cihaza yazmaz. Güç tamamen kesilince ayarın kalacağı henüz doğrulanmadı.
+**Efekt 06** SDTech menüsünde görünmeyen bir V101 önayarıdır. Bir K12HUBN3 denemesinde tüm tuşlar sabit yandı. Önizlemede renk temsilidir. **06 önayarını seç** yalnızca standart otomatik palet doğrulanırsa görünür. USB işleminde cihazın kendi önayarı aynen kullanılır. Önizlemeyi açmak cihaza yazmaz. Önizleme açıkken **Cihaza kaydet** düğmesi doğrulanmış 06 önayarını da gönderir. Güç tamamen kesilince ayarın kalacağı henüz doğrulanmadı.
 
 - **Tuşa özel → Fırçayı aç** ile seçili rengi sol tıkla farklı tuşlara uygula. Sağ tık rengi örnekler. Fırçayı kapattığında normal seçim ve tek tuşa uygulama geri gelir.
 

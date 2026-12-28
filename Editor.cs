@@ -35,8 +35,8 @@ internal partial class Editor : ContentControl
         Loaded+=(_,_)=>ResumePreview();
         Unloaded+=(_,_)=>{measuring?.Cancel();animation.Stop();};
     }
-    private bool ConfirmDiscard() => !dirty || MessageBox.Show(Owner!,
-        "Kaydedilmemiş taslağı bırakmak istiyor musun?", "Starlit Pad", MessageBoxButton.YesNo,
+    private bool ConfirmDiscard() => !dirty && pendingInput==null || MessageBox.Show(Owner!,
+        "Kaydedilmemiş değişiklikleri bırakmak istiyor musun?", "Starlit Pad", MessageBoxButton.YesNo,
         MessageBoxImage.Question, MessageBoxResult.No)==MessageBoxResult.Yes;
     public bool CanClose() => !busy && ConfirmDiscard();
     public async Task RefreshDevice(PadModel? chosen=null)
@@ -120,11 +120,7 @@ internal partial class Editor : ContentControl
     }
     private void SaveDraft()
     {
-        if(colorPending) {
-            MessageBox.Show(Owner!,"Kaydetmeden önce seçtiğin rengi taslağa uygula.","Starlit Pad",
-                MessageBoxButton.OK,MessageBoxImage.Information);
-            return;
-        }
+        if(!FinishInput()) return;
         var dlg=new SaveFileDialog{ Filter="Starlit Pad taslağı|*.json", FileName=$"StarlitPad-P{Pad.Active+1}-{DateTime.Now:yyyyMMdd-HHmmss}.json",
             InitialDirectory=DraftFolder() };
         if(dlg.ShowDialog(Owner)!=true) return;
@@ -152,10 +148,12 @@ internal partial class Editor : ContentControl
         if(tab!=2 && current!=null && Local.Locked(selected))
             selected=Pad.Spec.Targets.FirstOrDefault(i=>!Local.Locked(i),Pad.Spec.Targets[0]);
         measuring?.Cancel();
+        if(tab!=2) stripePreview=false;
+        pendingInput=null;
         ConfigurePreview();
         refreshSteps=null;
-        var foot=ArrangeParts(Text(FooterLabel(),12,Blue,true),Dock.Right,
-            Text(status!=""?status:dirty?"Taslakta kaydedilmemiş değişiklikler var.":source,12,Muted));
+        footerStatus=Text(status!=""?status:dirty?"Kaydedilmemiş değişiklikler var.":source,12,Muted);
+        var foot=ArrangeParts(Text(FooterLabel(),12,Blue,true),Dock.Right,footerStatus);
         var footer=new Border{Background=Paint(Rail),BorderBrush=Paint(Line),BorderThickness=new(0,1,0,0),Padding=new(20,9,20,10),Child=foot};
         UIElement main;
 

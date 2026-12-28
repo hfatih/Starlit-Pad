@@ -48,7 +48,7 @@ internal partial class Editor
         brand.Children.Add(Dot(attachedId==null?Muted:"#67E5AE"));
         brand.Children.Add(Space(9));
         brand.Children.Add(Text(current?.Spec.Name??"Çevrimdışı",13,Ink,true));
-        if(attachedId!=null) {brand.Children.Add(Space(8));brand.Children.Add(Text(Device.Writable?"USB · Yazma açık":"USB · Salt oku",11,Device.Writable?"#FFCB92":Muted,true));}
+        if(attachedId!=null) {brand.Children.Add(Space(8));brand.Children.Add(Text(Device.Writable?"USB · Yazma açık":"USB · Bağlı",11,Device.Writable?"#FFCB92":Muted,true));}
         Button ButtonFor(object content,string name,Action click,string bg=Rail,string? outline=null) {
             var b=ActionButton(content,click,bg,Ink,outline);
             b.Height=36; b.ToolTip=name; b.Padding=new(11,0,11,0);
@@ -67,12 +67,20 @@ internal partial class Editor
                 "Cihazdan oku",async()=>await RefreshDevice(),White,Line);
             read.IsEnabled=!busy; tools.Children.Add(read);
             tools.Children.Add(Space(8));
-            var open=ButtonFor(Row(StrokeIcon("M 3,18 V 5 Q 3,4 4,4 H 9 L 11,7 H 19 Q 20,7 20,9 M 3,19 L 6,10 H 22 L 19,19 Z",17,Muted),
-                Space(8),Text("Taslak aç",13,Ink,true)),"Taslak aç",OpenDraft);
+            var open=ButtonFor(StrokeIcon("M 3,18 V 5 Q 3,4 4,4 H 9 L 11,7 H 19 Q 20,7 20,9 M 3,19 L 6,10 H 22 L 19,19 Z",17,Muted),
+                "Dosya aç",OpenDraft,White,Line);
             open.IsEnabled=!busy;tools.Children.Add(open); tools.Children.Add(Space(7));
-            var save=ButtonFor(Row(StrokeIcon("M 4,4 H 16 L 20,8 V 20 H 4 Z M 8,4 V 10 H 15 V 4 M 8,20 V 14 H 16 V 20",17,Blue),
-                Space(8),Text("Taslağı kaydet",13,Ink,true)),"Taslağı kaydet",SaveDraft,White,"#41464E");
-            save.IsEnabled=!busy;tools.Children.Add(save);
+            var file=ButtonFor(StrokeIcon("M 12,3 V 15 M 7,10 L 12,15 L 17,10 M 4,15 V 20 H 20 V 15",17,Muted),
+                "Dosyaya kaydet",SaveDraft,White,Line);
+            file.IsEnabled=!busy;tools.Children.Add(file);tools.Children.Add(Space(12));
+            var save=ButtonFor(Row(StrokeIcon("M 4,4 H 16 L 20,8 V 20 H 4 Z M 8,4 V 10 H 15 V 4 M 8,20 V 14 H 16 V 20",17,Paper),
+                Space(8),Text("Cihaza kaydet",13,Paper,true)),"Cihaza kaydet",async()=>await SaveToDevice(),Blue,"#D6FF83");
+            save.IsEnabled=CanSaveDirect;
+            save.ToolTip=busy?"İşlem sürüyor.":replug!=null?"Önce bağlantı testini bitir.":
+                !Pad.Spec.Main?"Bu model yalnızca okunabilir.":!MatchesProfile?"Önce etkin profili cihazdan oku.":
+                $"P{Pad.Active+1} yedeklenir. Desteklenen tüm değişiklikler hemen yazılır ve doğrulanır.";
+            ToolTipService.SetShowOnDisabled(save,true);
+            tools.Children.Add(save);
             tools.Children.Add(new Border{Height=19,Width=1,Background=Paint(Line),Margin=new(18,0,9,0)});
         }
         else {

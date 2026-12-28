@@ -54,6 +54,7 @@ internal partial class Editor
             pending=code==0?null:Chord(code,mask);
             field.Text=pending?.Label??"Desteklenmeyen tuş";
             accept.IsEnabled=pending!=null;
+            pendingInput=()=>pending!=null && AssignQuick(selected,pending);
         };
         field.PreviewKeyUp+=(_,e)=>e.Handled=true;
         accept.Click+=(_,_)=>{if(pending!=null) AssignQuick(selected,pending);};

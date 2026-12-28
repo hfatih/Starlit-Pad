@@ -151,6 +151,11 @@ internal partial class Editor
         void Pending(bool pending,string? error=null)
         {
             colorPending=pending;
+            pendingInput=pending?()=>{
+                if(warn.Visibility==Visibility.Visible) return false;
+                Apply(false);
+                return true;
+            }:null;
             warn.Text=error??"";
             warn.Visibility=error==null?Visibility.Collapsed:Visibility.Visible;
             refreshLights?.Invoke();

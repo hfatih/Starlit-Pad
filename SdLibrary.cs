@@ -16,8 +16,23 @@ internal sealed class SdLibrary
     internal Binding[][] Templates {get;private set;}=[];
     internal string Error {get;private set;}="";
     internal Dictionary<string,Dictionary<string,string>> Languages {get;}=[];
-    internal static string Installed=>Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "Programs","SDTech Options","resources","app.asar");
+    private static readonly string LocalData=Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+    internal static string Installed=>Resolve(Path.Combine(LocalData,"Programs","SDTech Options","resources","app.asar"));
+    internal static string Resolve(string installed)
+    {
+        if(File.Exists(installed)) return installed;
+        try {
+            var pointer=new FileInfo(Path.Combine(LocalData,"StarlitPad","SDTech.path"));
+            if(pointer.Exists && pointer.Length<=4096) {
+                string path=File.ReadAllText(pointer.FullName).Trim();
+                if(Path.IsPathFullyQualified(path) && Path.GetPathRoot(path) is {Length:3} drive &&
+                    char.IsAsciiLetter(drive[0]) && drive[1]==':' && new DriveInfo(drive).DriveType==DriveType.Fixed &&
+                    Path.GetFileName(path).Equals("app.asar",StringComparison.OrdinalIgnoreCase) && File.Exists(path))
+                    return path;
+            }
+        } catch(Exception e) when(e is IOException or UnauthorizedAccessException or ArgumentException) { }
+        return installed;
+    }
 
     private sealed class Archive : IDisposable
     {
@@ -66,7 +81,7 @@ internal sealed class SdLibrary
     internal static SdLibrary Inspect(string path)
     {
         var result=new SdLibrary();
-        if(!File.Exists(path)) {result.Error="SDTech Options kurulum paketi bulunamadı.";return result;}
+        if(!File.Exists(path)) {result.Error="Yerel paket bulunamadı. Paket seç ile app.asar dosyasını açabilirsin.";return result;}
         try {
             using var archive=new Archive(path);
             using var pkg=JsonDocument.Parse(archive.Read("package.json"));

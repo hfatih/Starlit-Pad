@@ -65,12 +65,12 @@ internal partial class Editor
     private async Task ObserveSettings()
     {
         if(!monitorSettings || busy || detecting || Device.Writable || live==null ||
-            !IsLoaded || Owner?.IsActive!=true || colorPending || IsEditingText()) return;
+            !IsLoaded || Owner?.IsActive!=true || pendingInput!=null || IsEditingText()) return;
         var old=live;
         try {
             var fresh=await Task.Run(()=>Device.ReadIfChanged(old));
             if(busy || detecting || !ReferenceEquals(live,old) || Device.Writable || !monitorSettings ||
-               !IsLoaded || Owner?.IsActive!=true || colorPending || IsEditingText()) return;
+               !IsLoaded || Owner?.IsActive!=true || pendingInput!=null || IsEditingText()) return;
             if(fresh==null || fresh.Same(old)) {monitorFailures=0;return;}
             UpdateReference(fresh,dirty || Pad.Serialize()!=old.Profile.Serialize());
             monitorFailures=0;
@@ -107,17 +107,17 @@ internal partial class Editor
                 status="USB bağlantısı değişti. Taslak korundu.";
                 usbReport=null;
             }
-            if(target?.Main==true && current!=null && reconnect && !colorPending) {
+            if(target?.Main==true && current!=null && reconnect && pendingInput==null) {
                 var prior=current;
                 var test=replug;
                 var fresh=await Task.Run(()=>test?.Removed==true?Device.ReadStable():Device.ReadImage());
-                if(!busy && IsLoaded && ReferenceEquals(prior,current) && !colorPending && reconnect) {
+                if(!busy && IsLoaded && ReferenceEquals(prior,current) && pendingInput==null && reconnect) {
                     UpdateReference(fresh,dirty || preserveOnReturn);
                     if(test!=null && test==replug && test.Removed) FinishReplug(fresh);
                     Render();
                 }
             } else if(target!=null && (startup || current==null || reconnect && !dirty)) {
-                if(!dirty && !colorPending) {
+                if(!dirty && pendingInput==null) {
                     int activeTab=tab;
                     await RefreshDevice(target);
                     if(!startup && activeTab==5 && current!=null) {tab=5;allDevices=false;usbSelection=null;}
@@ -138,7 +138,7 @@ internal partial class Editor
                         if(!busy && current?.Spec==target && tab!=5) {allDevices=false;Remember(report);}
                     } catch(IOException) {usbReport=null;}
                 }
-                if(!busy && (gone || waiting && !colorPending || tab==6 || current==null)) Render();
+                if(!busy && (gone || waiting && pendingInput==null || tab==6 || current==null)) Render();
             }
         } catch(Exception e) {
             if(!busy) {

@@ -75,7 +75,7 @@ internal partial class Editor
     }
     private bool OpenShortcut(Key key,string folder)
     {
-        if(busy || current==null || !Pad.Spec.Main || colorPending || measuring!=null ||
+        if(busy || current==null || !Pad.Spec.Main || pendingInput!=null || measuring!=null ||
             dragging!=null || tab==9) return false;
         int target;
         if(key is >=Key.D1 and <=Key.D6) target=key-Key.D1;

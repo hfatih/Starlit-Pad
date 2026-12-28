@@ -36,9 +36,15 @@ internal partial class Editor
         int kind=binding.Type switch {48=>1,16=>2,64=>3,31=>4,96=>5,_=>0};
         var detail=Stack();
         var groupButtons=new List<Button>();
-        Button DraftButton(Action action) {
-            var button=MatchesProfile && live!.Profile.Keys[selected]!=binding
-                ? ActionButton("Taslağa işle",action) : Primary("Taslağa işle",action);
+        Func<bool>? applySelection=null;
+        void Changed()=>pendingInput=applySelection;
+        Button ApplyButton(Action action) {
+            var button=ActionButton("Seçimi uygula",action);
+            button.ToolTip="Başka bir tuşa geçmeden önce seçimi düzenlemeye ekle. Üstteki Cihaza kaydet doğrudan yazar.";
+            applySelection=()=>{
+                if(!button.IsEnabled) return false;
+                action();return true;
+            };
             button.Height=43;
             return button;
         }
@@ -50,6 +56,7 @@ internal partial class Editor
         }
         void ChangeKind(int group)
         {
+            pendingInput=applySelection=null;
             detail.Children.Clear();
             for(int i=0;i<groupButtons.Count;i++) {
                 var button=groupButtons[i];
@@ -63,17 +70,17 @@ internal partial class Editor
                 codes.Insert(0,0);
                 var key=Pick(codes.Select(c=>c==0?"Yalnız değiştirici":Keys[c]),binding.Type==32?codes.IndexOf(binding.B):-1);
                 int mods=binding.Type==32?binding.A:0;
-                var apply=DraftButton(()=>SetBinding(new(32,(byte)mods,codes[key.SelectedIndex],0)));
+                var apply=ApplyButton(()=>SetBinding(new(32,(byte)mods,codes[key.SelectedIndex],0)));
                 void Valid()=>apply.IsEnabled=key.SelectedIndex>0 || key.SelectedIndex==0 && mods!=0;
                 CheckBox Toggle(int bit)
                 {
                     var check=new CheckBox{ Foreground=Paint(Ink), Content=Mods[bit], IsChecked=(mods & bit)!=0,
                         Margin=new(2), FontSize=12, Cursor=System.Windows.Input.Cursors.Hand, VerticalContentAlignment=VerticalAlignment.Center };
-                    check.Click+=(_,_)=>{mods=check.IsChecked==true?mods|bit:mods&~bit;Valid();};
+                    check.Click+=(_,_)=>{mods=check.IsChecked==true?mods|bit:mods&~bit;Valid();Changed();};
                     return check;
                 }
                 Valid();
-                key.SelectionChanged+=(_,_)=>Valid();
+                key.SelectionChanged+=(_,_)=>{Valid();Changed();};
                 detail.Children.Add(Stack(Caption("Tuş"),Space(5),key,Space(12),Caption("Değiştirici tuşlar"),
                     Space(5),EqualRow(Toggle(1),Toggle(2),Toggle(4),Toggle(8)),EqualRow(Toggle(16),Toggle(32),Toggle(64),Toggle(128)),Space(12),apply));
             }
@@ -82,7 +89,8 @@ internal partial class Editor
                 var codes=Media.Keys.ToList();
                 var picker=Pick(Media.Values,binding.Type==48?codes.IndexOf(binding.A+binding.B*256):0);
                 if(picker.SelectedIndex<0) picker.SelectedIndex=0;
-                detail.Children.Add(Stack(Caption("İşlev"),Space(5),picker,Space(18),DraftButton(()=>{
+                picker.SelectionChanged+=(_,_)=>Changed();
+                detail.Children.Add(Stack(Caption("İşlev"),Space(5),picker,Space(18),ApplyButton(()=>{
                     int code=codes[picker.SelectedIndex]; SetBinding(new(48,(byte)code,(byte)(code>>8),0));
                 })));
             }
@@ -100,7 +108,7 @@ internal partial class Editor
                 if(group==4) foreach(var (code,name) in Pad.Spec.Main?PadKeys:OtherPadKeys) choices.Add((name,new(31,code,0,0)));
                 var list=new List<Button>();
                 int choice=choices.FindIndex(item=>item.Value==binding);
-                var apply=DraftButton(()=>SetBinding(choices[choice].Value));
+                var apply=ApplyButton(()=>SetBinding(choices[choice].Value));
                 var warn=Hint("");
                 void Choose(int index) {
                     choice=index;
@@ -123,7 +131,7 @@ internal partial class Editor
                 }
                 for(int i=0;i<choices.Count;i++) {
                     int index=i;
-                    var item=ActionButton(choices[index].Label,()=>Choose(index));
+                    var item=ActionButton(choices[index].Label,()=>{Choose(index);Changed();});
                     item.Padding=new(4);item.Height=39;item.FontSize=12.5;item.Margin=new(2);
                     item.ToolTip="Seç veya doğrudan bir tuşa sürükle.";
                     EnableDrag(item,()=>choices[index].Value);
@@ -144,13 +152,15 @@ internal partial class Editor
                 int mode=binding.Type==96 && binding.C<=3?binding.C:0;
                 var count=Stack(Space(8),Caption("Tekrar sayısı (1–255)"),Space(5),times);
                 var run=Pick(["Belirli sayıda çalıştır","Tuşu bırakana kadar","Herhangi bir tuşa basana kadar","Aynı tuşa tekrar basana kadar"],mode);
-                var apply=DraftButton(()=>SetBinding(new(96,(byte)slots[picker.SelectedIndex],
+                var apply=ApplyButton(()=>SetBinding(new(96,(byte)slots[picker.SelectedIndex],
                     run.SelectedIndex==0?byte.Parse(times.Text):(byte)1,(byte)run.SelectedIndex)));
                 void Refresh() {
                     count.Visibility=run.SelectedIndex==0?Visibility.Visible:Visibility.Collapsed;
                     apply.IsEnabled=run.SelectedIndex!=0 || byte.TryParse(times.Text,out byte n) && n>0;
                 }
-                run.SelectionChanged+=(_,_)=>Refresh();times.TextChanged+=(_,_)=>Refresh();Refresh();
+                picker.SelectionChanged+=(_,_)=>Changed();
+                run.SelectionChanged+=(_,_)=>{Refresh();Changed();};
+                times.TextChanged+=(_,_)=>{Refresh();Changed();};Refresh();
                 detail.Children.Add(Stack(Caption("Makro yuvası"),Space(5),picker,Space(10),
                     Caption("Çalıştırma biçimi"),Space(5),run,count,Space(15),apply,
                     Space(8),ActionButton("Makro adımlarını düzenle",()=>{macro=slots[picker.SelectedIndex]; Go(1);})));
@@ -158,7 +168,10 @@ internal partial class Editor
         }
         foreach(string label in new[]{"Tuşlar","Medya","Fare","Kısayol","Pad","Makro"}) {
             int group=groupButtons.Count;
-            var button=ActionButton(label,()=>ChangeKind(group));
+            var button=ActionButton(label,()=>{
+                ChangeKind(group);
+                if(group!=kind && group is 1 or 5) Changed();
+            });
             button.Height=39;
             button.Padding=new(0);button.FontSize=11.5;
             groupButtons.Add(button);

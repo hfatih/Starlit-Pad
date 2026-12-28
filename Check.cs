@@ -161,7 +161,7 @@ internal partial class Editor
         editor.Go(0);
         foreach(var size in new[]{(1320,864),(960,560),(1190,740)}) {
             Layout(size.Item1,size.Item2);
-            var apply=Find<Button>(editor).SingleOrDefault(b=>Equals(b.Content,"Taslağa işle"));
+            var apply=Find<Button>(editor).SingleOrDefault(b=>Equals(b.Content,"Seçimi uygula"));
             if(apply!=null) {
                 var box=apply.TransformToAncestor(editor).TransformBounds(new Rect(0,0,apply.ActualWidth,apply.ActualHeight));
                 Assert(box.Bottom<=size.Item2-37,"İlk atama düğmesi sığmadı");
@@ -266,27 +266,27 @@ internal partial class Editor
         Assert(p.Keys[testKey]==new Binding(32,0,64,0),"Ekran klavyesi");
         Click("Klavyeyi kapat");
         Click("Medya");
-        Click("Taslağa işle");
+        Click("Seçimi uygula");
         Assert(p.Keys[testKey].Type==48,"Medya ataması");
-        Click("Fare");Click("Sol tık");Click("Taslağa işle");
+        Click("Fare");Click("Sol tık");Click("Seçimi uygula");
         Assert(p.Keys[testKey]==new Binding(16,1,0,0),"Fare ataması");
-        Click("Pad");Click("Sonraki efekt");Click("Taslağa işle");
+        Click("Pad");Click("Sonraki efekt");Click("Seçimi uygula");
         Assert(p.Keys[testKey]==new Binding(31,1,0,0),"Efekt ataması");
         Capture("PadIslevleri");
         editor.Go(8);Capture("EfektKodu");editor.Go(0);
         Assert(EffectHint(1,4).Contains("Tuşa özel") && EffectHint(2,1).Contains("hız") &&
             EffectHint(5,0).Contains("kapalı") && EffectHint(19,2).Contains("yerel"),"V101 önizleme");
-        Click("Kısayol");Click("Kopyala  ·  Ctrl + C");Click("Taslağa işle");
+        Click("Kısayol");Click("Kopyala  ·  Ctrl + C");Click("Seçimi uygula");
         Assert(p.Keys[testKey]==new Binding(32,1,6,0),"Kısayol ataması");
-        Click("Kısayol");Click("Sonraki yerel profil");Capture("ProfilKisayolu");Click("Taslağa işle");
+        Click("Kısayol");Click("Sonraki yerel profil");Capture("ProfilKisayolu");Click("Seçimi uygula");
         Assert(p.Keys[testKey]==new Binding(32,1,78,0),"Sonraki yerel profil tuşu");
-        Click("Kısayol");Click("Önceki yerel profil");Click("Taslağa işle");
+        Click("Kısayol");Click("Önceki yerel profil");Click("Seçimi uygula");
         Assert(p.Keys[testKey]==new Binding(32,1,75,0),"Önceki yerel profil tuşu");
-        Click("Pad");Click("Sonraki profil");Click("Taslağa işle");
+        Click("Pad");Click("Sonraki profil");Click("Seçimi uygula");
         Assert(p.Keys[testKey]==new Binding(31,19,0,0) && !SingleKey.Supported(p.Keys[testKey]),"SDTech profil tuşu yalnız taslak");
         Capture("ProfilKodu");
         Click("Makro");Layout();
-        Find<ComboBox>(editor).Last().SelectedIndex=2;Click("Taslağa işle");
+        Find<ComboBox>(editor).Last().SelectedIndex=2;Click("Seçimi uygula");
         Assert(p.Keys[testKey].Type==96 && p.Keys[testKey].C==2 && !Local.Reserved(p.Keys[testKey].A),"Döngü seçimi");
         Capture("Tekrar");
         editor.LoadDevice(device);p=editor.Pad;
@@ -363,7 +363,7 @@ internal partial class Editor
         Click("Önizlemeyi kapat");
         Assert(!editor.ShowStripes && editor.Pad.Serialize()==beforeStripe && editor.dirty==wasDirty,"Efekt 06 taslağı değiştirdi");
         if(PadEdit.StripeRecord(editor.StripePreset)) {
-            Effect("Efekt 06");Click("06 önayarını taslağa al");Capture("SeritlerTaslak");
+            Effect("Efekt 06");Click("06 önayarını seç");Capture("SeritlerTaslak");
             Assert(editor.Pad.Mode==6 && !Device.Writable && editor.Pad.Hsv.All(b=>b==255),"06 taslağı");
         }
         Effect("Kapalı");Assert(editor.Pad.Mode==0,"Kapalı");
@@ -451,9 +451,9 @@ internal partial class Editor
             Assert(keyEditor.OpenShortcut(System.Windows.Input.Key.PageDown,folder) && keyEditor.Pad.Active==0,"Sonraki kayıt");
             Assert(keyEditor.OpenShortcut(System.Windows.Input.Key.PageUp,folder) && keyEditor.Pad.Active==5,"Önceki kayıt");
             Assert(!keyEditor.OpenShortcut(System.Windows.Input.Key.D7,folder),"Kısayol aralığı");
-            keyEditor.colorPending=true;
+            keyEditor.pendingInput=()=>false;
             Assert(!keyEditor.OpenShortcut(System.Windows.Input.Key.D2,folder),"Renk düzenlenirken profil kısayolu");
-            keyEditor.colorPending=false;
+            keyEditor.pendingInput=null;
             keyEditor.Go(9);
             Assert(!keyEditor.OpenShortcut(System.Windows.Input.Key.D2,folder),"Tuş yakalamayı koru");
             keyEditor.Go(0);

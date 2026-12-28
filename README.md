@@ -22,13 +22,13 @@
 
 **Pad olmadan dene** · Modeller → K12HUBN3 (0819:D18A) → **Örnek düzeni aç**. Bir tuşa sağ tıkla, kısayol seç, ardından Aydınlatma sekmesinde rengini değiştir. Bu ekran görüntüleri aynı örnek düzeni gösteriyor.
 
-**Pad bağlıysa** SDTech Options’ı kapat. Starlit Pad cihazı salt okunur açar. **Cihaz → Bakım ve kurtarma → Etkin profili yedekle** ile ilk kopyanı al. Yedek o an açık olan profili kapsar.
+**Pad bağlıysa** SDTech Options açıksa kapat. Kurulu olması gerekmez. Starlit Pad cihazı salt okunur açar. **Cihaz → Bakım ve kurtarma → Etkin profili yedekle** ile ilk kopyanı al. Yedek o an açık olan profili kapsar.
 
 ## Hangi modeller çalışır?
 
 | Model | Okuma ve düzenleme | Cihaza yazma |
 |---|---|---|
-| **K12HUBN3** · `0819:D18A` · V101 | 12 tuş, 3 düğme, 16 makro yuvası, RGB ve profiller | Deneysel, işlem onayı gerekir |
+| **K12HUBN3** · `0819:D18A` · V101 | 12 tuş, 3 düğme, 16 makro yuvası, RGB ve profiller | Deneysel, tek tıkla kayıt |
 | Diğer 26 pad düzeni | Çevrimdışı taslak ve deneysel USB okuma | Kapalı |
 | 36 ek USB kaydı | Katalog bilgisi | Kapalı |
 
@@ -37,15 +37,15 @@ Aynı ad farklı USB kimliklerinde kullanılabilir. Windows’ta algılanan kiml
 ## Bir tuşu veya düğmeyi değiştir
 
 1. Kare tuşa, düğmenin merkezine veya iki yanındaki oklardan birine tıkla. Her düğmenin sola çevirme, basma ve sağa çevirme işlevleri ayrıdır.
-2. İşlevi seçip **Taslağa işle**. Klavye, medya, fare, kısayol, pad komutu veya makro kullanabilirsin.
-3. **Farklar → Taslağı denetle** ile eksik makro adımlarını ve boş bağlantıları kontrol et. **Taslağı kaydet** bilgisayara bir JSON dosyası yazar.
-4. Tek atama göndermek için **Yazmayı incele** ekranında hedefi, profili ve iki işlevi karşılaştır. **Yalnız bu atamayı yaz** seçili atamayı gönderir. Salt okuma modunda bu onay tek kullanımlıktır.
+2. İşlevi seç ve üst çubuktaki **Cihaza kaydet** düğmesine bas. Bu tıklama işlemi başlatır. Uygulama etkin profili yedekler, desteklenen tüm değişiklikleri yazar ve geri okur.
+3. Birden çok atamayı hazırlıyorsan başka tuşa geçmeden önce **Seçimi uygula** düğmesini kullan. Son seçim için doğrudan **Cihaza kaydet** yeterli. Bilgisayarda bir JSON dosyası oluşturmak için aşağı ok simgesindeki **Dosyaya kaydet** seçeneğini kullan.
+4. Yalnız bir atamayı göndermek istersen **Seçimi uygula → Yazmayı incele → Yalnız bu atamayı yaz** yolunu izle.
 
 ![Atama düzenleyicisinde seçili tuş ve klavye kısayolu](docs/atamalar.png)
 
-### Birden çok değişikliği tek onayla yaz
+### İstersen yazmadan önce kontrol et
 
-**Farklar → Tümünü incele** ekranında hedef profili ve gönderilecek değişiklikleri kontrol et. **Değişikliği yaz** düğmesi listedeki sayıyı gösterir. Makrolar, tuşlar, düğmeler ve ışıklar tek onayla sırayla gönderilir. Uygulama işlem bitince salt okumaya döner. **Toplu yazmayı geri al** cihazda önceki ayarlara dönmeyi sağlar. [Kapsam ve kurtarma](docs/Kullanim.md#toplu-yazma)
+**Farklar → Taslağı denetle** ile eksik makro adımlarını ve boş bağlantıları bul. **Farklar → Tümünü incele** ekranında hedef profili ve gönderilecek değişiklikleri kontrol et. **Değişikliği yaz** düğmesi listedeki sayıyı gösterir. Makrolar, tuşlar, düğmeler ve ışıklar tek onayla sırayla gönderilir. Uygulama işlem bitince salt okumaya döner. **Toplu yazmayı geri al** cihazda önceki ayarlara dönmeyi sağlar. [Kapsam ve kurtarma](docs/Kullanim.md#toplu-yazma)
 
 ## Renkler, makrolar ve testler
 

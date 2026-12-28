@@ -21,14 +21,14 @@
 Starlit Pad is an independent Windows application with a **Turkish interface**. Both downloads include .NET 10 and run on Windows 10 or 11 x64. The binaries are unsigned.
 
 - [Install for your Windows account](https://github.com/hfatih/Starlit-Pad/releases/latest/download/Starlit-Pad-Setup.exe) or [extract the portable ZIP](https://github.com/hfatih/Starlit-Pad/releases/latest/download/Starlit-Pad-Portable.zip) and open `StarlitPad.exe`.
-- **Try the sample layout** under Modeller → K12HUBN3 (0819:D18A) → Örnek düzeni aç. Edit a shortcut, paint the LEDs and save your draft locally with **Taslağı kaydet**.
-- **With a pad connected**, close SDTech Options first. Starlit Pad starts in read-only mode. Back up the active profile under Cihaz → Bakım ve kurtarma → Etkin profili yedekle.
+- **Try the sample layout** under Modeller → K12HUBN3 (0819:D18A) → Örnek düzeni aç. Edit a shortcut, paint the LEDs and save your draft locally with **Dosyaya kaydet**.
+- **With a pad connected**, close SDTech Options if it is running. Installation of SDTech Options is optional. Starlit Pad starts in read-only mode. Back up the active profile under Cihaz → Bakım ve kurtarma → Etkin profili yedekle.
 
 ## Compatibility
 
 | Device | Editing and reading | USB writes |
 |---|---|---|
-| K12HUBN3 · `0819:D18A` · V101 | 12 keys, 3 rotary controls, 16 macro slots, lighting and profiles | Experimental, requires confirmation |
+| K12HUBN3 · `0819:D18A` · V101 | 12 keys, 3 rotary controls, 16 macro slots, lighting and profiles | Experimental, one-click save |
 | 26 additional pad layouts | Offline drafts and experimental USB reads | Disabled |
 | 36 reference entries | Catalogue only | Disabled |
 
@@ -38,7 +38,7 @@ Check the USB ID under **Modeller**. Devices with similar names can use differen
 
 ## Editing safely
 
-Select a key, dial centre or direction arrow under **Atamalar**. Choose the action and click **Taslağa işle** to apply it to the draft. Use **Farklar → Taslağı denetle** to check empty macro references and incomplete steps.
+Select a key, dial centre or direction arrow under **Atamalar**. Choose an action and click **Cihaza kaydet** to back up the active profile and immediately write all supported changes, including your current selection. This button is the final confirmation. To prepare several assignments, click **Seçimi uygula** before moving to the next key. Use **Farklar → Taslağı denetle** to check empty macro references and incomplete steps.
 
 **Yazmayı incele** compares one assignment against the active device profile. **Yalnız bu atamayı yaz** confirms that single change. In read-only mode this grants one-time permission. Reloading a device profile returns the app to read-only mode.
 
