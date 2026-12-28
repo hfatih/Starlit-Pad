@@ -1,0 +1,35 @@
+name: Windows
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  offline:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+      - name: Build
+        run: dotnet build StarlitPad.csproj -c Release --nologo
+      - name: Test clean defaults without USB
+        shell: pwsh
+        run: |
+          $dir = New-Item -Type Directory -Path (Join-Path $env:RUNNER_TEMP 'offline')
+          $exe = (Resolve-Path 'bin/Release/net10.0-windows/StarlitPad.exe').Path
+          $app = Start-Process -FilePath $exe -ArgumentList '--check-offline' -WorkingDirectory $dir.FullName -WindowStyle Hidden -PassThru
+          if (!$app.WaitForExit(150000)) { throw 'Offline checks timed out' }
+          $report = Get-Content -Raw -Encoding utf8 (Join-Path $dir.FullName 'offline-check.txt')
+          Write-Output $report
+          if ($app.ExitCode -ne 0 -or $report -notmatch '0 kilitli tuş, 0 kilitli makro\.') {
+            throw 'Offline checks failed'
+          }

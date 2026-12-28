@@ -1,0 +1,172 @@
+using System.IO;
+using System.Windows;
+using System.Windows.Controls;
+
+namespace StarlitPad;
+
+internal partial class Editor
+{
+    internal static void CheckOffline()
+    {
+        static void Require(bool ok,string title) {
+            if(!ok) throw new InvalidDataException("Çevrimdışı test · "+title);
+        }
+        static void Blocked(Action action) {
+            try {action();}
+            catch(Exception ex) when(ex is InvalidDataException or InvalidOperationException) {return;}
+            throw new InvalidDataException("Kilitli işlem kabul edildi.");
+        }
+        if(Device.Writable) throw new InvalidOperationException("Salt okuma gerekli.");
+        ModelChecks.Run();
+        var sample=WriteChecks.Sample();
+        WriteChecks.Run(sample);
+        TestDialInputs(sample);
+        var editor=new Editor {directions=new DialChoice?[3]};
+        Device.EnableWrites();
+        editor.LoadDevice(sample);
+        Require(!Device.Writable,"Yeni profil yüklenince salt okuma");
+        editor.StartModel(PadModel.Primary,true);
+        Require(editor.live==null && !Device.Writable && !editor.dirty &&
+            editor.Pad.Spec.Targets.All(i=>editor.Local.Locked(i)==(editor.Pad.Keys[i].Type==0)) &&
+            editor.Pad.Serialize()==Profile.Parse(editor.Pad.Serialize()).Serialize(),"Çevrimdışı örnek düzen");
+        editor.LoadProfile(Profile.Parse(sample.Profile.Serialize()),"Sanal profil");
+        editor.CheckDials();
+        var local=LocalSettings.Current;
+        var oldLock=new LocalSettings([1],[],"Kilitli");
+        var lamp=oldLock with {EditableLeds=[1]};
+        Require(oldLock.LedLocked(0) && lamp.Locked(0) && !lamp.LedLocked(0),"LED istisnası");
+        var colorOnly=Profile.Parse(sample.Profile.Serialize());
+        colorOnly.Colors[0]="24E1D0";
+        Blocked(()=>oldLock.CheckDraft(colorOnly,sample.Profile));
+        lamp.CheckDraft(colorOnly,sample.Profile);
+        colorOnly.Keys[0]=new(48,181,0,0);
+        Blocked(()=>lamp.CheckDraft(colorOnly,sample.Profile));
+        Blocked(()=>lamp.Allow(0,colorOnly.Keys[0]));
+        var defaults=LocalSettings.Default;
+        Require(defaults.LockedKeys.Length==0 && defaults.ReservedMacros.Length==0 &&
+            Commands(defaults).Count(x=>x.Item.Type==96)==16,"Genel sürüm varsayılanları");
+        editor.SetLayout(false);
+        var map=PadInput.KeyMap(editor.Pad);
+        Require(map.Count==12-local.LockedKeys.Length && map.Values.All(i=>!local.Locked(i)),"Tuş testi kapsamı");
+        Require(PadInput.IsPad(@"\\?\HID#VID_0819&PID_D18A&MI_01#test") &&
+            !PadInput.IsPad(@"\\?\HID#VID_0819&PID_D18A&MI_02#test") &&
+            !PadInput.IsPad(@"\\?\HID#VID_0819&PID_D18B&MI_01#test"),"Klavye ayrımı");
+        var key=map.Values.First();
+        var slot=Enumerable.Range(0,16).First(i=>!local.Reserved(i));
+        var before=editor.Pad.Serialize();
+        foreach(int n in local.LockedKeys)
+            Require(!editor.AssignQuick(n-1,new(32,0,4,0)),"Kilitli tuş");
+        foreach(int m in local.ReservedMacros) {
+            var blocked=new Binding(96,(byte)m,1,0);
+            Require(!editor.AssignQuick(key,blocked) && !Commands(local).Any(c=>c.Item==blocked),"Kilitli makro seçimi");
+            Blocked(()=>SingleKey.Report(key,blocked));
+            var bad=Profile.Parse(before);
+            bad.Macros[slot]=[new(4,false,255,0)];
+            bad.Macros[m]=[new(4,false,1,0)];
+            var incoming=MacroFile.Read(MacroFile.Write(bad.Macros));
+            Blocked(()=>editor.MergeSlots(incoming,true));
+            Blocked(()=>editor.MergeSlots(incoming,false));
+            Blocked(()=>local.CheckDraft(bad,null));
+            Blocked(()=>PadEdit.MacroSet(sample,bad));
+            Require(editor.Pad.Serialize()==before,"İçe aktarma kısmi uygulandı");
+        }
+        Require(editor.InspectDraft().Count==0,"Geçerli taslak");
+        editor.Pad.Keys[key]=new(96,(byte)slot,1,0);
+        Require(editor.InspectDraft() is [{Page:0}],"Boş makro bağlantısı");
+        editor.Pad.Macros[slot]=[new(2,true,4,35)];
+        editor.Pad.Keys[17]=new(31,19,0,0);
+        Require(editor.InspectDraft() is [{Page:0,Index:17},{Page:1}],"Profil komutu ve eksik bırakma");
+        var saved=editor.Pad.Serialize();
+        editor.Go(7);
+        editor.CaptureTestView("Farklar");
+        Find<Button>(editor).Single(b=>Equals(b.Content,"Taslağı denetle")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        editor.CaptureTestView("Denetim");
+        editor.CaptureTestView("DenetimDar",960,560);
+        Require(editor.tab==14 && saved==editor.Pad.Serialize(),"Denetim taslağı değiştirdi");
+        Find<Button>(editor).Single(b=>Equals(b.Content,"Makroyu aç")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Require(editor.macro==slot && editor.tab==1,"Makroya git");
+        editor.Pad.Macros[slot].Add(new(2,false,4,0));
+        editor.Pad.Keys[17]=sample.Profile.Keys[17];
+        Require(editor.InspectDraft().Count==0 && !Device.Writable,"Düzeltilmiş taslak");
+        editor.Go(14);editor.CaptureTestView("DenetimTemiz");
+        editor.LoadDevice(sample);
+        editor.Pad.Keys[key]=new(32,1,6,0);
+        editor.Pad.Keys[17]=new(48,233,0,0);
+        editor.selected=key;
+        editor.Go(0);
+        editor.CaptureTestView("SeciliTus");
+        Require(Find<Button>(editor).Single(b=>Equals(b.Content,"Yazmayı incele")).IsEnabled &&
+            !Find<Button>(editor).Any(b=>Equals(b.Content,"Yalnız bu atamayı yaz")),"İki aşamalı izin");
+        editor.Go(9);
+        editor.CaptureTestView("HizliYazma");
+        Require(Find<Button>(editor).Any(b=>Equals(b.Content,"Yazmayı incele")),"Hızlı atama incelemesi");
+        editor.Content=editor.AssignmentPreview(key,sample.Profile.Keys[key],editor.Pad.Keys[key],
+            false,true,Ui.ActionButton("Vazgeç",null),()=>throw new Exception("Onaysız işlem"));
+        editor.CaptureTestView("TekOnay",444,390);
+        Require(!Find<Button>(editor).Single(b=>Equals(b.Content,"Yalnız bu atamayı yaz")).IsDefault &&
+            !Device.Writable,"Onay varsayılan olamaz");
+        editor.Pad.Keys[key]=new(31,19,0,0);
+        editor.Go(0);editor.UpdateLayout();
+        Require(!Find<Button>(editor).Any(b=>Equals(b.Content,"Yazmayı incele")),"Yalnız taslak komutu");
+        var simulated=WriteConfirmed(true,()=>WriteChecks.OneKey(sample,key,new(32,1,6,0)));
+        Require(!Device.Writable && sample.HasChange(simulated,key,new(32,1,6,0)) &&
+            simulated.Profile.Keys[17]==sample.Profile.Keys[17],"Yalnız seçili atama");
+        try {WriteConfirmed(true,()=>throw new IOException("Sanal kesinti"));throw new Exception();}
+        catch(IOException) {}
+        Require(!Device.Writable,"Hata sonrası salt okuma");
+        Blocked(()=>WriteConfirmed(false,()=>sample));
+        var run=new DirectionRun();
+        Blocked(()=>run.Record(20));
+        run.Record(17);Blocked(()=>run.Record(17));
+        foreach(int move in new[]{18,21,20,23,24}) run.Record(move);
+        Require(run.Step==6 && run.Result is [{Reversed:true,Measured:true},{Reversed:false,Measured:true},
+            {Reversed:true,Measured:true}],"Üç düğmenin yönü");
+        Blocked(()=>run.Record(23));
+        var image=sample with {Presets=Enumerable.Range(1,6).ToDictionary(i=>i,
+            i=>new byte[]{1,0,(byte)i,4,2,0,0,7,255,255,255})};
+        var test=new ReplugTest(image);
+        Require(test.Compare(image).Contains("algılanmadı"),"Bağlantı kesilmeden sonuç yok");
+        test.Removed=true;
+        Require(test.Compare(image).Contains("Altı önayar da aynı") &&
+            test.Compare(sample).Contains("Karşılaştırılamayan"),"Önayar farkları");
+        foreach(var (offset,name) in new[]{(2,"atama"),(100,"tuş rengi"),(178,"ışık efekti"),(256,"makro alanı"),(4289,"Profil")}) {
+            var changed=image with {Raw=image.Raw.ToArray()};
+            changed.Raw[offset]^=1;
+            Require(test.Compare(changed).Contains(name),"Yeniden bağlantı · "+name);
+        }
+        var other=image with {Presets=new(image.Presets)};
+        other.Presets[3]=image.Presets[3].ToArray();other.Presets[3][3]--;
+        Require(test.Compare(other).Contains("önayar 3"),"Değişen önayar");
+        Require(Device.ReadBackup(image.Raw).Same(image),"Ham yedek");
+        Blocked(()=>Device.ReadBackup(image.Raw[..200]));
+        var invalid=image.Raw.ToArray();invalid[4284]=0;
+        Blocked(()=>Device.ReadBackup(invalid));
+        editor.LoadDevice(image);
+        foreach(int n in local.EditableLeds) {
+            int i=n-1;
+            editor.Go(2);editor.SelectEffect(5);editor.SelectKey(i);
+            Require(editor.selected==i && editor.leds.ContainsKey(i),"RGB seçildi");
+            editor.paintInk="24E1D0";editor.PaintKey(i);
+            Require(editor.Pad.Colors[i]=="24E1D0" && editor.Pad.Keys[i]==image.Profile.Keys[i],"Fırça atama koruması");
+            var layout=editor.LayoutFromPad();editor.UseRamp(Ramps[0].Stops);
+            Require(editor.Pad.Colors[i]!="24E1D0","Kilitli atama için palet");
+            editor.UseLayout(layout);Require(editor.Pad.Colors[i]=="24E1D0","LED dosyası geri alma");
+            editor.Go(0);editor.SelectKey(i);Require(editor.selected!=i,"Atama korunuyor");
+            editor.LoadDevice(image);
+        }
+        editor.Go(15);editor.CaptureTestView("DonanimTestleri",960,560);
+        editor.Go(2);editor.SelectEffect(6,true);
+        Require(editor.Pad.Mode==6 && PadEdit.Lighting(image,editor.Pad).Global && !Device.Writable,"Şeritler taslağı");
+        editor.CaptureTestView("SeritlerTaslak");
+        editor.Go(16);editor.CaptureTestView("Bakim",960,560);
+        if(editor.Library.Templates.Length==6) {
+            var prior=editor.Pad.Serialize();
+            var reset=editor.FirstSetup();
+            local.CheckDraft(reset,image.Profile);
+            Require(reset.Mode==4 && reset.Keys[key]==editor.Library.Templates[0][key],"Başlangıç profili");
+            editor.PrepareDraft(reset,"Test");editor.RevertDraft();
+            Require(editor.Pad.Serialize()==prior && !Device.Writable,"Başlangıç taslağı geri alma");
+        }
+        File.WriteAllText("offline-check.txt",$"OK · {PadModel.All.Length} model, {12-Enumerable.Range(0,12).Count(local.LedLocked)} tek LED ve geri alma, atama kilidi, doğrulanmış ham yedek, Şeritler 06, 3 basma ve bırakma, 6 yön, 9 hücre ve tek atama adresi, oturum sayaçları, yeniden bağlantı, sanal USB, tek atama, kesintide salt okumaya dönüş, yönler, {map.Count} fiziksel tuş eşlemesi, taslak denetimi, engelli içe aktarma ve genel sürüm varsayılanları. {local.LockedKeys.Length} kilitli tuş, {local.ReservedMacros.Length} kilitli makro. USB bağlantısı açılmadı.");
+    }
+}
