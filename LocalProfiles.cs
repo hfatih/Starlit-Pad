@@ -43,9 +43,12 @@ internal partial class Editor
     }
     private void StoreLocal(string folder,int index,bool overwrite)
     {
-        var json=CopyToProfile(index).Serialize();
-        Directory.CreateDirectory(folder);
-        var file=LocalFile(folder,index);
+        StoreProfile(LocalFile(folder,index),CopyToProfile(index),overwrite);
+    }
+    private static void StoreProfile(string file,Profile profile,bool overwrite)
+    {
+        var json=profile.Serialize();
+        Directory.CreateDirectory(Path.GetDirectoryName(file)!);
         var temp=file+"."+Guid.NewGuid().ToString("N")+".tmp";
         try {
             File.WriteAllText(temp,json);
@@ -130,7 +133,7 @@ internal partial class Editor
             panel.Children.Add(Stack(ArrangeParts(Row(open,Space(5),save),Dock.Right,label),Space(3),
                 Text(description,12.5,Muted),Rule()));
         }
-        panel.Children.Add(Hint("Kayıtlar atamalarını, renklerini ve makrolarını içerir. Bunları paylaşırken dikkat et."));
+        panel.Children.Add(Hint("Cihaza kaydet, doğrulanan ayarları aynı numaralı yerel profile ve son JSON dosyasına yazar. Kayıtları paylaşırken dikkat et."));
         panel.Children.Add(Stack(Space(6),Text(ProfileFolder,11,Muted,false,true)));
         return panel;
     }

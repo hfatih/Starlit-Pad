@@ -100,7 +100,7 @@ internal partial class Editor
         await ApplyBatch(job,reverse);
     }
 
-    private async Task ApplyBatch(Batch job,bool reverse)
+    private async Task ApplyBatch(Batch job,bool reverse,bool saveLocal=false)
     {
         if(!CanSaveDirect || !job.Plan.Changed || !job.Plan.Matches(live!)) return;
         var before=live!;
@@ -118,6 +118,7 @@ internal partial class Editor
                 if(job.Skipped==0 && Pad.Name==live.Profile.Name && Differences().Count==0) dirty=false;
                 status=$"P{Pad.Active+1} · {job.Rows.Length} değişiklik cihaza kaydedildi ve doğrulandı."+
                     (job.Skipped>0?$" {job.Skipped} renk gönderilmedi.":"");
+                if(saveLocal) SaveVerifiedProfile(ProfileFolder,job.Skipped);
             }
         } catch(Exception e) {
             DetachPad();status="Toplu işlem durdu. Cihazı yeniden oku.";

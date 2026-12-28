@@ -14,6 +14,12 @@ Pad olmadan denemek için **Modeller → K12HUBN3 (0819:D18A) → Örnek düzeni
 4. **Cihaz → Bu bağlantıda yazmayı aç** yalnızca doğrulanmış ana model için kullanılabilir. Yeniden okuma, cihazda profil değiştirme, bağlantı değişikliği veya yeniden başlatma yazma iznini kapatır. **Cihaza kaydet** için bu izni ayrıca açman gerekmez. İşlem sırasında profili değiştirme, düğmelere dokunma ve USB kablosunu çıkarma.
 5. Tek tuş, tek LED veya tek makro komutları yalnız seçtiğin değişikliği gönderir. Yazma sırasında hata çıkarsa uygulama cihazı yeniden okumanı ister. Bağlantı kesildiğinde kurtarma garanti edilemez.
 
+## Tek tıkla kayıt
+
+**Cihaza kaydet** ile cihazdaki profil doğrulandıktan sonra iki dosya güncellenir. Örneğin P1 açıksa **Ctrl + 1** ile açılan yerel profil ve o profil için en son **Dosya aç** veya **Dosyaya kaydet** ile seçtiğin yerel JSON dosyası güncellenir. Her profilin son dosyası ayrı tutulur. Henüz bir dosya seçmediysen uygulama `%LOCALAPPDATA%\StarlitPad\Profiller\0819-D18A` içinde `StarlitPad-P1-Son.json` oluşturur.
+
+Cihaz zaten güncelse uygulama tekrar yazmadan profili okur. Geri okuma başarısız olursa bilgisayardaki kayıtlar değişmez. Cihaza gönderilmeyen renkler yalnız düzenleyicide kalır. Son dosya taşınmışsa veya başka bir uygulama tarafından değiştirilmişse üzerine yazılmaz. Alt çubuktaki sonuç mesajını kontrol et. Yeni hedef seçmek için **Dosyaya kaydet** kullan. Otomatik yedekler, makro ve RGB dosyaları son profil dosyası olarak kullanılmaz.
+
 ## Toplu yazma
 
 1. Etkin profili oku. Birkaç tuşu düzenlerken her hedef değişiminden önce **Seçimi uygula** ile seçimi koru. Son tuşta doğrudan **Cihaza kaydet** yeterli. Önce incelemek istiyorsan son seçim için de **Seçimi uygula** düğmesine bas.

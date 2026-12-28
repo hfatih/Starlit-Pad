@@ -62,7 +62,7 @@ internal partial class Editor
         direct.LoadDevice(sample);
         direct.SelectKey(key);
         direct.CaptureTestView("DogrudanKaydet",960,560);
-        Require(SaveButton().IsEnabled && !SaveButton().IsDefault && direct.DirectChanges()==null,
+        Require(SaveButton().IsEnabled && !SaveButton().IsDefault && direct.DirectChanges() is {Plan.Changed:false},
             "Doğrudan kayıt açık, kendiliğinden yazma yok");
         var input=Find<ComboBox>(direct).Single();
         input.SelectedIndex=0;
@@ -87,6 +87,50 @@ internal partial class Editor
         direct.busy=false;
         direct.DetachPad();
         Require(direct.DirectChanges()==null,"Bağlantı kopunca yazma engellendi");
+        var folder=Directory.CreateTempSubdirectory("StarlitPad-test-").FullName;
+        var activeFile=LocalFile(folder,0);
+        var otherFile=LocalFile(folder,1);
+        var recentFile=Path.Combine(folder,"StarlitPad-P1-Son.json");
+        var customFile=Path.Combine(folder,"Profilim.json");
+        var digest=Path.ChangeExtension(customFile,".sha256");
+        try {
+            direct.LoadDevice(sample);
+            direct.StoreLocal(folder,1,false);
+            var untouched=File.ReadAllText(otherFile);
+            direct.Pad.Name="Deneme";
+            direct.Pad.Colors[key]="ABCDEF";
+            direct.SaveVerifiedProfile(folder,1);
+            var localCopy=Profile.Parse(File.ReadAllText(activeFile));
+            Require(localCopy.Name=="Deneme" && localCopy.Colors[key]==sample.Profile.Colors[key] &&
+                direct.dirty && File.ReadAllText(recentFile)==localCopy.Serialize(),
+                "İki kayıt yalnız doğrulanan renkleri içerir");
+            direct.LoadDevice(sample);
+            direct.SaveVerifiedProfile(folder,0);
+            Require(!direct.dirty && File.ReadAllText(activeFile)==sample.Profile.Serialize() &&
+                File.ReadAllText(recentFile)==sample.Profile.Serialize() && File.ReadAllText(otherFile)==untouched,
+                "Etkin profil ve son JSON güncellendi, diğer profil korundu");
+            StoreProfile(customFile,localCopy,false);
+            RememberJson(folder,0,customFile,localCopy.Serialize());
+            direct.SaveVerifiedProfile(folder,0);
+            Require(!direct.dirty && File.ReadAllText(customFile)==sample.Profile.Serialize(),"Seçilen JSON güncel");
+            StoreProfile(customFile,localCopy,true);
+            direct.SaveVerifiedProfile(folder,0);
+            Require(direct.dirty && direct.status.Contains("Son JSON yazılamadı") &&
+                File.ReadAllText(customFile)==localCopy.Serialize(),"Dışarıdan değiştirilen dosya korunur");
+            RememberJson(folder,0,customFile,localCopy.Serialize());
+            File.WriteAllText(digest,"test");
+            direct.SaveVerifiedProfile(folder,0);
+            Require(direct.dirty && File.ReadAllText(customFile)==localCopy.Serialize() &&
+                !ExternalProfile(folder,customFile) && !ExternalProfile(folder,otherFile),
+                "Otomatik yedek ve diğer kayıtlar son JSON olamaz");
+            direct.SaveVerifiedProfile(activeFile,0);
+            Require(direct.dirty && direct.status.Contains("başarısız") &&
+                File.ReadAllText(activeFile)==sample.Profile.Serialize(),"Yerel hata önceki kaydı korur");
+        } finally {
+            File.Delete(LastPath(folder,0));File.Delete(digest);File.Delete(customFile);File.Delete(recentFile);
+            File.Delete(activeFile);File.Delete(otherFile);
+            Directory.Delete(folder);
+        }
         var before=editor.Pad.Serialize();
         foreach(int n in local.LockedKeys)
             Require(!editor.AssignQuick(n-1,new(32,0,4,0)),"Kilitli tuş");
@@ -212,6 +256,6 @@ internal partial class Editor
             editor.PrepareDraft(reset,"Test");editor.RevertDraft();
             Require(editor.Pad.Serialize()==prior && !Device.Writable,"Başlangıç taslağı geri alma");
         }
-        File.WriteAllText("offline-check.txt",$"OK · {PadModel.All.Length} model, {12-Enumerable.Range(0,12).Count(local.LedLocked)} tek LED ve geri alma, atama kilidi, doğrulanmış ham yedek, Efekt 06, 3 basma ve bırakma, 6 yön, 9 hücre ve tek atama adresi, oturum sayaçları, yeniden bağlantı, sanal USB, doğrudan kayıt, tek onayla karma yazma, her pakette kesinti ve geri alma, kilitli LED koruması, tek atama, kesintide salt okumaya dönüş, yönler, {map.Count} fiziksel tuş eşlemesi, taslak denetimi, engelli içe aktarma ve genel sürüm varsayılanları. {local.LockedKeys.Length} kilitli tuş, {local.ReservedMacros.Length} kilitli makro. USB bağlantısı açılmadı.");
+        File.WriteAllText("offline-check.txt",$"OK · {PadModel.All.Length} model, {12-Enumerable.Range(0,12).Count(local.LedLocked)} tek LED ve geri alma, atama kilidi, doğrulanmış ham yedek, Efekt 06, 3 basma ve bırakma, 6 yön, 9 hücre ve tek atama adresi, oturum sayaçları, yeniden bağlantı, sanal USB, doğrudan kayıt, yerel profil ve son JSON, tek onayla karma yazma, her pakette kesinti ve geri alma, kilitli LED koruması, tek atama, kesintide salt okumaya dönüş, yönler, {map.Count} fiziksel tuş eşlemesi, taslak denetimi, engelli içe aktarma ve genel sürüm varsayılanları. {local.LockedKeys.Length} kilitli tuş, {local.ReservedMacros.Length} kilitli makro. USB bağlantısı açılmadı.");
     }
 }

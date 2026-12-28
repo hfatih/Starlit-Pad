@@ -78,7 +78,7 @@ internal partial class Editor
             save.IsEnabled=CanSaveDirect;
             save.ToolTip=busy?"İşlem sürüyor.":replug!=null?"Önce bağlantı testini bitir.":
                 !Pad.Spec.Main?"Bu model yalnızca okunabilir.":!MatchesProfile?"Önce etkin profili cihazdan oku.":
-                $"P{Pad.Active+1} yedeklenir. Desteklenen tüm değişiklikler hemen yazılır ve doğrulanır.";
+                $"Desteklenen tüm değişiklikler cihaza yazılır. Doğrulamadan sonra yerel P{Pad.Active+1} ve son JSON güncellenir.";
             ToolTipService.SetShowOnDisabled(save,true);
             tools.Children.Add(save);
             tools.Children.Add(new Border{Height=19,Width=1,Background=Paint(Line),Margin=new(18,0,9,0)});

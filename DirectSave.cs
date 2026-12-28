@@ -37,17 +37,57 @@ internal partial class Editor
             }
             SelectEffect(6,true);
         }
-        var job=PrepareBatch(Differences());
-        if(job.Plan.Changed) return job;
-        if(job.Skipped==0 && Pad.Serialize()==live!.Profile.Serialize()) dirty=false;
-        SaveStatus(job.Skipped>0?"Korumalı veya etkin olmayan renkler toplu kaydedilemez.":"Cihaz zaten güncel.");
-        return null;
+        return PrepareBatch(Differences());
+    }
+
+    private void SaveVerifiedProfile(string folder,int skipped)
+    {
+        int number=Pad.Active+1;
+        try {
+            var verified=Profile.Parse(live!.Profile.Serialize());
+            verified.Name=Pad.Name;
+            Local.CheckDraft(verified,live.Profile);
+            StoreProfile(LocalFile(folder,verified.Active),verified,true);
+            try {
+                UpdateLastJson(folder,verified);
+            } catch(Exception e) when(e is IOException or UnauthorizedAccessException or InvalidDataException
+                or ArgumentException or System.Text.Json.JsonException) {
+                dirty=true;
+                status=$"P{number} · Cihaz ve yerel profil güncel. Son JSON yazılamadı. Dosyaya kaydet ile hedef seç.";
+                return;
+            }
+            dirty=skipped>0;
+            status=$"P{number} · Cihaz doğrulandı. Yerel profil ve son JSON kaydedildi."+
+                (skipped>0?$" {skipped} renk sadece düzenleyicide kaldı.":"");
+        } catch(Exception e) when(e is IOException or UnauthorizedAccessException or InvalidDataException) {
+            dirty=true;
+            status=$"P{number} · Cihaz doğrulandı. Yerel kayıt başarısız. Son JSON korunuyor.";
+        }
+    }
+
+    private async Task SaveUnchangedProfile(Batch job)
+    {
+        busy=true;
+        status="Cihazdaki profil doğrulanıyor…";
+        Render();
+        try {
+            var currentImage=await Task.Run(Device.ReadStable);
+            if(!job.Plan.Matches(currentImage)) {
+                status="Cihaz ayarları değişti. Yerel profil korunuyor. Önce cihazı yeniden oku.";
+                return;
+            }
+            SaveVerifiedProfile(ProfileFolder,job.Skipped);
+        } catch(Exception) {
+            status="Cihaz doğrulanamadı. Yerel profil korunuyor. Bağlantıyı kontrol et.";
+        } finally {busy=false;Render();}
     }
 
     private async Task SaveToDevice()
     {
         try {
-            if(DirectChanges() is { } job) await ApplyBatch(job,false);
+            if(DirectChanges() is not { } job) return;
+            if(job.Plan.Changed) await ApplyBatch(job,false,true);
+            else await SaveUnchangedProfile(job);
         } catch(Exception e) when(e is InvalidDataException or InvalidOperationException) {
             SaveStatus(e.Message);
         }

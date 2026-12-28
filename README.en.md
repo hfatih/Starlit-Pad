@@ -38,7 +38,7 @@ Check the USB ID under **Modeller**. Devices with similar names can use differen
 
 ## Editing safely
 
-Select a key, dial centre or direction arrow under **Atamalar**. Choose an action and click **Cihaza kaydet** to back up the active profile and immediately write all supported changes, including your current selection. This button is the final confirmation. To prepare several assignments, click **Seçimi uygula** before moving to the next key. Use **Farklar → Taslağı denetle** to check empty macro references and incomplete steps.
+Select a key, dial centre or direction arrow under **Atamalar**. Choose an action and click **Cihaza kaydet** to back up the active profile and immediately write all supported changes, including your current selection. This button is the final confirmation. After readback, the app saves the verified settings to the matching local profile and the last JSON file opened or saved for that profile. If you have not chosen a file, it creates a separate JSON file in the local profiles folder. To prepare several assignments, click **Seçimi uygula** before moving to the next key. Use **Farklar → Taslağı denetle** to check empty macro references and incomplete steps.
 
 **Yazmayı incele** compares one assignment against the active device profile. **Yalnız bu atamayı yaz** confirms that single change. In read-only mode this grants one-time permission. Reloading a device profile returns the app to read-only mode.
 

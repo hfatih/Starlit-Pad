@@ -4,6 +4,7 @@ dist/
 .vs/
 *.user
 *.json
+*.son
 *.bin
 *.sha256
 *.tmp

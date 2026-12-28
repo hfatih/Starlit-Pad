@@ -100,7 +100,8 @@ internal partial class Editor : ContentControl
         if(dlg.ShowDialog(Owner)!=true) return;
         try {
             if(new FileInfo(dlg.FileName).Length>512*1024) throw new InvalidDataException();
-            var draft=Profile.Parse(File.ReadAllText(dlg.FileName));
+            var contents=File.ReadAllText(dlg.FileName);
+            var draft=Profile.Parse(contents);
             var rules=LocalSettings.For(draft.Spec);
             if(live?.Profile.Model==draft.Model && draft.Spec.Main && draft.Keys.Length==live.Profile.Keys.Length) {
                 foreach(int key in rules.LockedKeys) {
@@ -113,6 +114,7 @@ internal partial class Editor : ContentControl
             rules.CheckDraft(draft,live?.Profile.Model==draft.Model?live.Profile:null);
             Device.LockWrites();
             LoadProfile(draft,"Dosyadan açıldı");
+            TrackJson(dlg.FileName,contents);
         }
         catch(InvalidDataException ex) {status=ex.Message;}
         catch(Exception) { status="Dosya okunamadı. Geçerli bir Starlit Pad taslağı seç."; }
@@ -125,11 +127,14 @@ internal partial class Editor : ContentControl
             InitialDirectory=DraftFolder() };
         if(dlg.ShowDialog(Owner)!=true) return;
         try {
+            if(ProtectedFile(dlg.FileName)) {
+                SaveStatus("Bu dosya bir yedeğin parçası. Başka bir JSON adı seç.");
+                return;
+            }
             Local.CheckDraft(Pad,live?.Profile);
-            var data=Pad.Serialize();
-            File.WriteAllText(dlg.FileName,data);
-            if(Profile.Parse(File.ReadAllText(dlg.FileName)).Serialize()!=data) throw new IOException();
+            StoreProfile(dlg.FileName,Pad,true);
             dirty=false; status="Taslak bilgisayara kaydedildi.";
+            TrackJson(dlg.FileName,Pad.Serialize());
         }
         catch(Exception) { status="Taslak kaydedilemedi. Dosya konumunu ve profil adını kontrol et."; }
         Render();
@@ -148,7 +153,6 @@ internal partial class Editor : ContentControl
         if(tab!=2 && current!=null && Local.Locked(selected))
             selected=Pad.Spec.Targets.FirstOrDefault(i=>!Local.Locked(i),Pad.Spec.Targets[0]);
         measuring?.Cancel();
-        if(tab!=2) stripePreview=false;
         pendingInput=null;
         ConfigurePreview();
         refreshSteps=null;

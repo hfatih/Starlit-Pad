@@ -37,7 +37,7 @@ Aynı ad farklı USB kimliklerinde kullanılabilir. Windows’ta algılanan kiml
 ## Bir tuşu veya düğmeyi değiştir
 
 1. Kare tuşa, düğmenin merkezine veya iki yanındaki oklardan birine tıkla. Her düğmenin sola çevirme, basma ve sağa çevirme işlevleri ayrıdır.
-2. İşlevi seç ve üst çubuktaki **Cihaza kaydet** düğmesine bas. Bu tıklama işlemi başlatır. Uygulama etkin profili yedekler, desteklenen tüm değişiklikleri yazar ve geri okur.
+2. İşlevi seç ve üst çubuktaki **Cihaza kaydet** düğmesine bas. Bu tıklama işlemi başlatır. Uygulama etkin profili yedekler, desteklenen tüm değişiklikleri yazar ve geri okur. Ardından doğruladığı ayarları bilgisayardaki aynı profil yuvasına ve o profil için son açtığın veya kaydettiğin JSON dosyasına kaydeder.
 3. Birden çok atamayı hazırlıyorsan başka tuşa geçmeden önce **Seçimi uygula** düğmesini kullan. Son seçim için doğrudan **Cihaza kaydet** yeterli. Bilgisayarda bir JSON dosyası oluşturmak için aşağı ok simgesindeki **Dosyaya kaydet** seçeneğini kullan.
 4. Yalnız bir atamayı göndermek istersen **Seçimi uygula → Yazmayı incele → Yalnız bu atamayı yaz** yolunu izle.
 
