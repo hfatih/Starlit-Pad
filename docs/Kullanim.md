@@ -14,6 +14,17 @@ Pad olmadan denemek için **Modeller → K12HUBN3 (0819:D18A) → Örnek düzeni
 4. **Cihaz → Bu bağlantıda yazmayı aç** yalnızca doğrulanmış ana model için kullanılabilir. Yeniden okuma, cihazda profil değiştirme, bağlantı değişikliği veya yeniden başlatma yazma iznini kapatır. Her yazma ayrıca onay ister. Onay penceresinde profili ve hedefi kontrol et. İşlem sırasında profili değiştirme, düğmelere dokunma ve USB kablosunu çıkarma.
 5. Yalnızca seçilen işlem gönderilir. Taslaktaki diğer değişiklikler korunur. Yazma sırasında hata çıkarsa uygulama cihazı yeniden okumanı ister. Bağlantı kesildiğinde kurtarma garanti edilemez.
 
+## Toplu yazma
+
+1. Etkin profili oku. Tuş, düğme, makro veya ışık değişikliklerini taslağa işle. Makroyu ve bağlantısını aynı taslakta hazırlayabilirsin.
+2. **Farklar → Tümünü incele** ile eski ve yeni değerleri karşılaştır. İşlem yalnız eşleşen K12HUBN3 V101 ve etkin profil için kullanılabilir. Onay ekranında **Vazgeç** başlangıçta odaktadır. Cihaz sekmesinde ayrıca izin açman gerekmez.
+3. Sayıyı kontrol edip yazma düğmesine bas. Uygulama etkin profilin yedeğini alır, değişen makroları boş alana yazar ve doğrular. Ardından atamalar, boşaltılacak yuvalar ve ışıklar işlenir. Her adımda ayarlar yeniden okunur. İşlem bitince salt okuma açılır.
+4. Bağlantı ve cihazdaki değerler değişmediyse **Farklar → Toplu yazmayı geri al** ile önceki cihaz durumuna dönebilirsin. Düzenlediğin taslak korunur.
+
+Yerel kilitler toplu yazmada her zaman geçerlidir. Tekil düzenlemeye izin verilen kilitli tuşların LED renkleri de toplu işleme alınmaz. Tuş renkleri yalnız **Tuşa özel** modunda iletilir. Gönderilmeyen renkler taslakta kalır. Genel efekt tüm tuşların görünümünü etkileyebilir. Yeni bir boş makro bağlantısı, uyumsuz bir komut veya yetersiz bellek varsa yazma başlamaz.
+
+**Kesinti riski** · Bu işlem birden çok USB paketi kullanır. Uygulama tanıdığı değişiklikleri hata durumunda ters sırayla geri almayı dener. Fiziksel bağlantı koparsa veya beklenmeyen veri görülürse işlem yarım kalabilir. Cihazı tekrar oku, yedeği taslakta aç ve farkları kontrol et. Toplu yazma ve geri alma sanal cihazda sınanmıştır.
+
 ## Taslak denetimi ve fiziksel test
 
 - **Farklar → Taslağı denetle** çevrimdışı çalışır. Boş makro bağlantılarını, desteklenmeyen komutları ve eksik bırakma adımlarını gösterir. **Düzenle** doğrudan o atamayı veya makroyu açar. LED görünümü, fiziksel yönler, USB yazımı ve boş bellek ayrıca değerlendirilir.
@@ -115,7 +126,7 @@ Eski taslak dosyalarının ham baytları korunur. Önceki sürümden gelen efekt
 
 - Bir yuva seç. Klavye veya fare eylemi ve gecikme ekle. **Bas ve bırak** 35 ms basılı tutar. Tek tek basma adımları bırakma adımıyla eşleşmelidir. Oklarla adım sırasını değiştir. Bir satırı ilk veya son sıraya taşımak için sağ tıkla. Gecikmeleri milisaniye olarak düzenle. Adımların yanındaki toplam süre girilen beklemelerin toplamıdır. SDTech uyumlu JSON içe ve dışa aktarılabilir.
 - Makro düzenleyicisindeki tekil yazma düğmesi yalnızca seçili yuvayı değiştirir. Yuvaya bağlı tüm kontroller yeni diziyi kullanır. Son adımı da silip yazarsan yuvanın adresi boşaltılır. Bağlantılar kaldırılmaz.
-- Yeni makroyu kullanmak için önce yuvayı yaz. Ardından **Atamalar** bölümünden bir kontrol seç, işlevi **Makro** yap, yuvayı seç ve atamayı ayrıca yaz. 1–255 defa çalıştırmayı, tuşu bırakana kadar tekrarı, herhangi bir tuşla durdurmayı veya aynı tuşla başlatıp durdurmayı seçebilirsin.
+- **Atamalar** bölümünden bir kontrol seç, işlevi **Makro** yap ve yuvayı seç. Yeni makroyu bağlantısıyla birlikte yazmak için **Farklar → Tümünü incele** seçeneğini kullan. Ayrı ayrı yazacaksan önce makroyu, ardından atamayı gönder. 1–255 defa çalıştırmayı, tuşu bırakana kadar tekrarı, herhangi bir tuşla durdurmayı veya aynı tuşla başlatıp durdurmayı seçebilirsin.
 - Yuva değiştirilirken önce boş bir bölgede yer ayrılır. İçerik doğrulanınca o yuvanın adresi değiştirilir. Eski veriler erişilmeyen alanda yeniden kullanılana kadar kalabilir. Bitişik alan yoksa veya aygıt kısmi yazmayı kabul etmezse toplu yazmaya geçilmez.
 
 ## Aydınlatma
@@ -124,7 +135,7 @@ Eski taslak dosyalarının ham baytları korunur. Önceki sürümden gelen efekt
 
 **Tek LED** için hem cihaz hem taslak **Tuşa özel** modunda olmalı. Ekrandaki tuşu seç, rengi ayarla ve **Tuşa uygula** ile taslakta kontrol et. Yazma izni açıkken değişen LED için **Yalnız Tuş … rengini yaz** seçeneği görünür. Onay penceresi hedefi ve iki renk kodunu gösterir. Aynı anda başka taslak renkleri değişmiş olsa bile bu seçenek yalnız seçtiğin LED’i gönderir. Genel ışık modunu değiştirmek tüm pad’i etkiler.
 
-**Şeritler (06)** ile yerel firmware dosyasından hesaplanan ilk kareyi görüntüle. Adı Starlit Pad içinde verilmiştir. Cihazın 06 önayarı salt okunur ve varsa parlaklık ile renk alanları kullanılır. Kayıt yoksa örnek renkler gösterilir. Hız alanındaki değer hareketin kanıtı değildir. Görünümü açmak ve kapatmak taslağı değiştirmez. Standart otomatik paletli 06 kaydı varsa **06 önayarını taslağa al** görünür. Sonra yazma iznini ayrıca açıp **RGB’yi cihaza yaz** ile onaylayabilirsin. Kayıt yazma öncesi tekrar kontrol edilir. Özel hız, renk veya parlaklık gönderilmez. Bu modun fiziksel çıktısı henüz doğrulanmadı.
+**Efekt 06** SDTech menüsünde görünmeyen bir V101 önayarıdır. Bir K12HUBN3 denemesinde tüm tuşlar sabit yandı. Önizlemede renk temsilidir. **06 önayarını taslağa al** yalnızca standart otomatik palet doğrulanırsa görünür. USB işleminde cihazın kendi önayarı aynen kullanılır. Önizleme tek başına cihaza yazmaz. Güç tamamen kesilince ayarın kalacağı henüz doğrulanmadı.
 
 - **Tuşa özel → Fırçayı aç** ile seçili rengi sol tıkla farklı tuşlara uygula. Sağ tık rengi örnekler. Fırçayı kapattığında normal seçim ve tek tuşa uygulama geri gelir.
 

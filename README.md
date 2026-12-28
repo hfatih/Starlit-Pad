@@ -43,9 +43,13 @@ Aynı ad farklı USB kimliklerinde kullanılabilir. Windows’ta algılanan kiml
 
 ![Atama düzenleyicisinde seçili tuş ve klavye kısayolu](docs/atamalar.png)
 
+### Birden çok değişikliği tek onayla yaz
+
+**Farklar → Tümünü incele** ekranında hedef profili ve gönderilecek değişiklikleri kontrol et. **Değişikliği yaz** düğmesi listedeki sayıyı gösterir. Makrolar, tuşlar, düğmeler ve ışıklar tek onayla sırayla gönderilir. Uygulama işlem bitince salt okumaya döner. **Toplu yazmayı geri al** cihazda önceki ayarlara dönmeyi sağlar. [Kapsam ve kurtarma](docs/Kullanim.md#toplu-yazma)
+
 ## Renkler, makrolar ve testler
 
-- **Aydınlatma** bölümünde fırçayla tuşları boya veya palet seç. Cihaz ve taslak **Tuşa özel** modundaysa tek LED değişikliğini ayrıca gönderebilirsin. Şeritler (06) önizlemesi ilk kareyi gösterir.
+- **Aydınlatma** bölümünde fırçayla tuşları boya veya palet seç. Cihaz ve taslak **Tuşa özel** modundaysa tek LED değişikliğini ayrıca gönderebilirsin. Efekt 06 önizlemesinde tüm tuşlar sabit yanar. Renk temsilidir.
 - **Makrolar** bölümünde klavye ve fare adımlarını kaydet, bekleme sürelerini düzenle ve SDTech JSON dosyalarını içe aktar.
 - **Donanım testleri** düğme yönlerini, basıp bırakmayı ve uyumlu tuşları sınar. Test sırasında atanmış medya komutları Windows’ta çalışır.
 - **Profiller** bölümünde altı yerel kopya tutabilirsin. Yerel dosyalar, yedekler ve USB raporları özel bilgiler içerebilir. Hata bildirirken bunları paylaşma.

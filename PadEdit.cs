@@ -5,9 +5,9 @@ using System.Threading;
 
 namespace StarlitPad;
 
-// Bir işlem yalnızca aydınlatmaya veya tek bir makro yuvasına aittir.
+// Bir işlem tek bir değişikliği veya onaylanan profil farklarını taşır.
 // Ofsetler doğrulamada tam görüntüye, USB paketinde ilgili bölgeye göredir.
-internal sealed class PadEdit
+internal sealed partial class PadEdit
 {
     private const int Colors=100, Light=175, Memory=186;
     private sealed record Part(int Address,int Length);
@@ -15,7 +15,7 @@ internal sealed class PadEdit
     private readonly byte[] original, target;
     public int? Slot=>Slots.Length==0?null:Slots[0];
     public readonly int[] Slots;
-    public int Leds => parts.Count(p=>p.Address<Light);
+    public int Leds => parts.Count(p=>p.Address is >=Colors and <Light);
     public int? OnlyLed=>parts is [{Address:>=Colors and <Light,Length:3} part]?(part.Address-Colors)/3:null;
     public string? LedColor=>OnlyLed is int index?Convert.ToHexString(target,Colors+index*3,3):null;
     public bool Global => parts.Any(p=>p.Address==Light);
@@ -52,12 +52,12 @@ internal sealed class PadEdit
         if(!draft.Spec.Main || source.Profile.Active!=draft.Active) throw new InvalidDataException("Profil farklı.");
         var edit=new PadEdit(source);
         if(source.Profile.Mode==6 && !StripeRecord(source.Raw[Light..Memory]))
-            throw new InvalidDataException("Etkin Şeritler kaydı tanınmadı. Işık yazımı kapalı.");
+            throw new InvalidDataException("Etkin Efekt 06 kaydı tanınmadı. Işık yazımı kapalı.");
         if(draft.Mode==6) {
             if(!source.Presets.TryGetValue(6,out var stripes) || !StripeRecord(stripes) ||
                 draft.Brightness!=stripes[3] || draft.Speed!=stripes[4] || draft.SingleColor!=false ||
                 !draft.Hsv.SequenceEqual(stripes[8..11]))
-                throw new InvalidDataException("Şeritler için cihazdan doğrulanmış 06 önayarını taslağa al.");
+                throw new InvalidDataException("Efekt 06 için cihazdan doğrulanmış 06 önayarını taslağa al.");
             edit.Add(Light,stripes);
             return edit;
         }
@@ -178,7 +178,7 @@ internal sealed class PadEdit
 
     public PadEdit Reverse()
     {
-        var reverse=new PadEdit(target,original,Slots);
+        var reverse=new PadEdit(target,original,Slots){batch=this.batch};
         reverse.parts.AddRange(parts.AsEnumerable().Reverse());
         return reverse;
     }
@@ -191,8 +191,17 @@ internal sealed class PadEdit
                 || settings.LockedKeys.Any(key=>original[(key-1)*4]==96 && Slots.Contains((int)original[(key-1)*4+1])))
                 throw new InvalidOperationException("Kilitli makro veya kontrol korunuyor. Yazma iptal edildi.");
         }
-        else if(parts.Any(p=>p.Address<Light && settings.LedLocked((p.Address-Colors)/3)))
-            throw new InvalidOperationException("Bu tuşun rengi kilitli.");
+        foreach(var part in parts) {
+            int pos=part.Address;
+            if(pos<Colors) {
+                settings.Allow(pos/4,KeyAt(original,pos));
+                settings.Allow(pos/4,KeyAt(target,pos));
+            } else if(pos<Light) {
+                int index=(pos-Colors)/3;
+                if(settings.LedLocked(index) || batch && settings.Locked(index))
+                    throw new InvalidOperationException("Bu tuşun rengi korumalı.");
+            }
+        }
     }
     private byte[] Frame(Part part,byte[] values)
     {
@@ -202,7 +211,9 @@ internal sealed class PadEdit
         byte[] packet=new byte[65];
         packet[1]=6;
         int offset;
-        if(Slots.Length>0) {
+        if(batch && pos<Colors && pos%4==0 && n==4) {
+            return SingleKey.Report(pos/4,KeyAt(values,pos));
+        } else if(pos>=Memory && Slots.Length>0) {
             offset=pos-Memory;
             if(!(Slots.Any(i=>offset==2*i) && n==2 || offset>=64 && offset%4==0 && n%4==0 && n<=56 && offset+n<=4096))
                 throw new InvalidDataException("Makro alanı dışında yazma önlendi.");
@@ -225,9 +236,9 @@ internal sealed class PadEdit
         var attempted=new Stack<Part>();
         try {
             foreach(var p in parts) {
-                if(Slot!=null && p.Address<Memory+64 && attempted.Count>0 &&
+                if((batch || Slot!=null && p.Address<Memory+64) && attempted.Count>0 &&
                     !read().Raw.AsSpan().SequenceEqual(state))
-                    throw new IOException("Makro verisi doğrulanamadı. Adres değiştirilmedi.");
+                    throw new IOException("Önceki paket doğrulanamadı. Sıradaki değişiklik gönderilmedi.");
                 var packet=Frame(p,target);
                 attempted.Push(p);
                 Array.Copy(target,p.Address,state,p.Address,p.Length);
@@ -278,7 +289,7 @@ internal sealed class PadEdit
                 var presets=Device.ReadPresets(usb);
                 if(!presets.TryGetValue(6,out var stripes) || !StripeRecord(stripes) ||
                     !target.AsSpan(Light,11).SequenceEqual(stripes))
-                    throw new InvalidDataException("Şeritler önayarı değişti veya doğrulanamadı. Yeniden oku.");
+                    throw new InvalidDataException("Efekt 06 önayarı değişti veya doğrulanamadı. Yeniden oku.");
             }
             var result=Execute(()=>Device.Capture(usb),packet=>{
                 Device.CheckProfile(usb,original);
@@ -286,7 +297,7 @@ internal sealed class PadEdit
                 byte[] ack=new byte[65];
                 if(usb.Read(ack,0,65)!=65 || ack[0]!=0 || ack[1]!=0xaa)
                     throw new IOException("Cihaz yanıtı tanınmadı.");
-                Thread.Sleep(80);
+                Thread.Sleep(packet[2]==16?180:80);
             });
             return result with {Presets=Global?Device.ReadPresets(usb):before.Presets};
         }

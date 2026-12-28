@@ -114,7 +114,7 @@ internal partial class Editor
                 (edit.Global?"\nGenel aydınlatma tüm pad’i etkiler.":"");
             if(!reverse && edit.Global) {
                 detail+="\n"+Catalog.Modes[Pad.Mode];
-                if(Pad.Mode==6) detail+="\nSDTech menüsünde gizli 06 önayarı gönderilecek. Fiziksel görünümü ve kalıcılığı doğrulanmadı.";
+                if(Pad.Mode==6) detail+="\nSDTech menüsünde gizli 06 önayarı gönderilecek. Güç kesintisi sonrası kalıcılık doğrulanmadı.";
                 if(Pad.Mode!=0) detail+=$"   ·   Parlaklık {Pad.Brightness}/4";
             }
         }

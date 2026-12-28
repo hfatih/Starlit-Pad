@@ -64,7 +64,7 @@ internal partial class Editor
     private UIElement PreviewBar()
     {
         if(ShowStripes) {
-            var note=Centered("Şeritler   ·   İlk kare   ·   "+(Pad.Mode==6?"Deneysel önayar":"Önizleme"),12.5,Muted);
+            var note=Centered("Efekt 06   ·   Sabit görünüm   ·   "+(Pad.Mode==6?"Deneysel önayar":"Önizleme"),12.5,Muted);
             note.Margin=new(2,6,2,14);return note;
         }
         var caption=Text(Pad.Mode switch {

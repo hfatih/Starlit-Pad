@@ -146,7 +146,7 @@ internal partial class Editor
             Test("Yeniden bağlantı","Pad’i ayırmadan önce hub’a bağlı diskleri güvenle çıkar. Ayrılma algılandıktan sonra aynı pad’i bağla.",
                 summary,replug==null?Run("Karşılaştır",async()=>await BeginReplug(),ready):
                     Run("Testi durdur",()=>{StopReplug();Render();},true)),
-            Test("Şeritler   ·   06","Aydınlatma ekranından ilk kareye bak. Önizleme ayar yazmaz.",
+            Test("Efekt 06","Tüm tuşları sabit ışıkla önizle. Önizleme ayar yazmaz.",
                 image?.Profile.Mode==6?"Cihaz 06 modunda.":PadEdit.StripeRecord(StripePreset)?"06 kaydı okundu.":"Standart kayıt yok.",
                 Run("Önizle",()=>{stripePreview=true;Go(2);},replug==null)));
         UIElement Track(string label,int count,int total) {

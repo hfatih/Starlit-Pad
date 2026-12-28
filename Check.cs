@@ -356,14 +356,14 @@ internal partial class Editor
         }
         var beforeStripe=editor.Pad.Serialize();
         var wasDirty=editor.dirty;
-        Effect("Şeritler");Capture("Seritler");Capture("SeritlerDar",960,560);
+        Effect("Efekt 06");Capture("Seritler");Capture("SeritlerDar",960,560);
         Assert(editor.ShowStripes && !Find<Button>(editor).Any(b=>Equals(b.Content,"RGB’yi cihaza yaz")),"Önizleme yalıtımı");
-        Assert(Enumerable.Range(0,12).Where(i=>StripeTone(i,null)!=Colors.Black).SequenceEqual([1,3,5,7,9,11])
-            && StripeTone(1,null)==StripeTone(9,null) && StripeTone(1,null)!=StripeTone(3,null),"Şeritler ilk kare");
+        Assert(Enumerable.Range(0,12).All(i=>StripeTone(i,null)!=Colors.Black &&
+            StripeTone(i,null)==StripeTone(0,null)),"06 sabit önizleme");
         Click("Önizlemeyi kapat");
-        Assert(!editor.ShowStripes && editor.Pad.Serialize()==beforeStripe && editor.dirty==wasDirty,"Şeritler taslağı değiştirdi");
+        Assert(!editor.ShowStripes && editor.Pad.Serialize()==beforeStripe && editor.dirty==wasDirty,"Efekt 06 taslağı değiştirdi");
         if(PadEdit.StripeRecord(editor.StripePreset)) {
-            Effect("Şeritler");Click("06 önayarını taslağa al");Capture("SeritlerTaslak");
+            Effect("Efekt 06");Click("06 önayarını taslağa al");Capture("SeritlerTaslak");
             Assert(editor.Pad.Mode==6 && !Device.Writable && editor.Pad.Hsv.All(b=>b==255),"06 taslağı");
         }
         Effect("Kapalı");Assert(editor.Pad.Mode==0,"Kapalı");
@@ -603,6 +603,6 @@ internal partial class Editor
         Assert(device.Presets.Count==afterRead.Presets.Count && device.Presets.All(row=>
             afterRead.Presets.TryGetValue(row.Key,out var raw) && raw.SequenceEqual(row.Value)),"Önayarlar farklı");
         var hash=Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(device.Raw));
-        File.WriteAllText("check.txt",$"OK · atama ve LED kilitleri ayrı, K12HUBN3 fiziksel yön sırası, 06 taslağı, sanal geçiş, doğrulanmış tam yedek, Şeritler önizlemesi, yerel profil kısayolları, V101 komutları, yönler, sanal medya raporları, yerel eşleme · Yerel paket {library.Version}, {library.Templates.Length} düzen, {library.Languages.Count} ek etiket dili, kısayol yakalama kodları, fırça, makro birleştirme ve toplu yazma simülasyonu · Salt okuma, WPF açılışında otomatik okuma, otomatik seçim, profil ve efekt izleme, {pc.Ports.Length} USB aygıtı, port geçmişi, {Ramps.Length} renk düzeni, RGB dosyası, farklar, çevrimdışı adımlar · {PadModel.All.Length} pad düzeni, {PadModel.Other.Length} katalog kaydı, model ayrımı, USB ağacı ve port farkları · 3 aynı okuma · {Catalog.Visible.Length} kontrol · {Local.LockedKeys.Length} kilitli tuş · {Local.ReservedMacros.Length} kilitli makro · genel sürüm 12/16 açık · {device.Presets.Count} cihaz önayarı · üç pencere boyutunda 12 kare tuş · fare tekerleği, adım sırası, sanal USB, profil seçimi, klavye, fare, pad işlevleri, 4 tekrar biçimi, iki kayıt zamanlaması, 9 düğme hareketi, 6 menü seçeneği ve mod 6, önayar ve renk doğrulama, makro, kesinti, geri alma, şablon, geri yükleme, rapor, dosya ve atama sınamaları geçti. Kilitli yuvalar boş.\nSHA256 {hash}");
+        File.WriteAllText("check.txt",$"OK · atama ve LED kilitleri ayrı, K12HUBN3 fiziksel yön sırası, 06 taslağı, sanal geçiş, doğrulanmış tam yedek, Efekt 06 önizlemesi, yerel profil kısayolları, V101 komutları, yönler, sanal medya raporları, yerel eşleme · Yerel paket {library.Version}, {library.Templates.Length} düzen, {library.Languages.Count} ek etiket dili, kısayol yakalama kodları, fırça, makro birleştirme ve toplu yazma simülasyonu · Salt okuma, WPF açılışında otomatik okuma, otomatik seçim, profil ve efekt izleme, {pc.Ports.Length} USB aygıtı, port geçmişi, {Ramps.Length} renk düzeni, RGB dosyası, farklar, çevrimdışı adımlar · {PadModel.All.Length} pad düzeni, {PadModel.Other.Length} katalog kaydı, model ayrımı, USB ağacı ve port farkları · 3 aynı okuma · {Catalog.Visible.Length} kontrol · {Local.LockedKeys.Length} kilitli tuş · {Local.ReservedMacros.Length} kilitli makro · genel sürüm 12/16 açık · {device.Presets.Count} cihaz önayarı · üç pencere boyutunda 12 kare tuş · fare tekerleği, adım sırası, sanal USB, profil seçimi, klavye, fare, pad işlevleri, 4 tekrar biçimi, iki kayıt zamanlaması, 9 düğme hareketi, 6 menü seçeneği ve mod 6, önayar ve renk doğrulama, makro, kesinti, geri alma, şablon, geri yükleme, rapor, dosya ve atama sınamaları geçti. Kilitli yuvalar boş.\nSHA256 {hash}");
     }
 }

@@ -50,7 +50,7 @@ internal partial class Editor
     private void UpdateReference(PadImage fresh,bool keepDraft)
     {
         Local.CheckDraft(fresh.Profile,null);
-        Device.LockWrites();undo=null;undoEdit=null;
+        Device.LockWrites();undo=null;undoEdit=null;lastBatch=null;
         bool changed=Pad.Active!=fresh.Profile.Active;
         if(!keepDraft) {
             priorDraft=preparedDraft=null;maintenanceNote="";

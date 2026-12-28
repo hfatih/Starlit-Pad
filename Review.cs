@@ -28,8 +28,7 @@ internal partial class Editor
                 list.Add(new($"M{m}   ·   İlk fark {changed}. adım",Describe(old),Describe(next),1,m,()=>Pad.Macros[m]=[..old]));
             }
         }
-        if(original.Mode!=Pad.Mode || Pad.Mode!=0 && (original.Brightness!=Pad.Brightness ||
-            original.Speed!=Pad.Speed || original.SingleColor!=Pad.SingleColor || !original.Hsv.SequenceEqual(Pad.Hsv))) {
+        if(PadEdit.LightChanged(original,Pad)) {
             string Describe(Profile p)=>p.Mode==0?Modes[0]:$"{Modes[p.Mode]} · {p.Brightness}/4"+
                 (p.Mode is 2 or 3 or 4?$" · Hız {p.Speed}":"")+
                 (p.Mode==5?"":p.SingleColor==true?" · #"+FromHsv(p.Hsv):" · Otomatik");
@@ -72,7 +71,9 @@ internal partial class Editor
         var side=Stack(Text(Pad.Spec.Name,20,Ink,true),Space(6),
             Text($"Profil {Pad.Active+1}   /   {Pad.Steps} makro adımı",13,Muted),Rule(),
             Text(MatchesProfile?$"{changes.Count} fark":"Karşılaştırma bekliyor",18,Blue,true),Space(8),
-            Hint("Solda cihazdan okunan son değer, sağda taslağın var. Geri al yalnızca taslağı değiştirir."));
+            Hint("Solda cihazdan okunan değer, sağda taslağın var. Satırdaki Geri al yalnızca taslağı değiştirir."));
+        if(MatchesProfile && (changes.Count!=0 || lastBatch!=null))
+            side.Children.Add(BatchControls(changes));
         if(Pad.Spec.Main) {
             side.Children.Add(Stack(Space(15),ActionButton("Taslağı koruyarak oku",async()=>await RefreshReference(false)),
                 Space(8),ActionButton("Cihazı bilgisayara yedekle",async()=>await RefreshReference(true)),

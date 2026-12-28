@@ -31,7 +31,7 @@ internal record Binding(byte Type, byte A, byte B, byte C)
 
 internal static class Catalog
 {
-    public static readonly string[] Modes = ["Kapalı", "Sabit", "Nefes", "Tepki", "Dalga", "Tuşa özel", "Şeritler (06)"];
+    public static readonly string[] Modes = ["Kapalı", "Sabit", "Nefes", "Tepki", "Dalga", "Tuşa özel", "Efekt 06"];
     public static readonly Dictionary<int, string> Media = new() {
         [205]="Oynat / Duraklat", [181]="Sonraki parça", [182]="Önceki parça", [183]="Durdur",
         [226]="Sessize al", [233]="Ses artır", [234]="Ses azalt", [404]="Bu bilgisayar",

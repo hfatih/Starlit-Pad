@@ -12,7 +12,10 @@ internal partial class Editor
     private PadImage? live {
         get=>connectedImage;
         set {
-            if(value==null || connectedImage==null || !connectedImage.Same(value)) testResults=null;
+            if(value==null || connectedImage==null || !connectedImage.Same(value)) {
+                testResults=null;
+                lastBatch=null;
+            }
             connectedImage=value;
         }
     }
@@ -65,10 +68,10 @@ internal partial class Editor
         Topic("Otomatik algılama","USB ağacı takılan aygıtları gösterir. Tüm USB, bu bilgisayardaki fiziksel USB aygıtlarını listeler. Salt okuma açıkken profil ve efekt bilgisi izlenir.");
         Topic("Taslak denetimi","Farklar → Taslağı denetle ile eksik bırakma adımlarını, boş makro bağlantılarını ve yerel kilitleri çevrimdışı incele. Atamalar → Dene, seçtiğin komutun adımlarını gösterir.");
         Topic("Yerel profil kısayolları","Starlit Pad öndeyken Ctrl + 1–6 kayıtlı taslağı açar. Ctrl + Page Up / Page Down boş konumları atlar. Bu kısayollar yalnızca uygulama içinde çalışır. SDTech’in 1F 13 ataması V101’de fiziksel geçiş sağlamıyor.");
-        Topic("Şeritler","Aydınlatma → Şeritler ile V101’in altıncı önayarının ilk karesini incele. Standart 06 kaydı bulunduğunda taslağa alabilirsin. Cihaza yazmak ayrıca onay ister.");
+        Topic("Efekt 06","V101’de tüm tuşların sabit yandığı gözlendi. Aydınlatma ekranında cihazın kendi 06 önayarını inceleyebilirsin.");
         Topic("Efekti dene","Aydınlatma’da bir efekt seç. Tepki için pad çizimindeki tuşa tıkla. Önayarı getir ile cihazın bildirdiği değerleri taslağa al. Ekrandaki hareket yaklaşık bir önizlemedir.");
         Topic("Renk seçimi","Tek renk veya Tuşa özel modunda renk çarkını, RGB alanlarını veya renk kodunu kullan. Tuşa özel modunda sağ tık rengi örnekler. Rengi uygulamak için Enter’a bas.");
-        Topic("Makroyu bağla","Makrolar’da bir yuva seç. Makro kaydet ile kayıt alanında tuşları gir, kaydı durdur ve taslağa ekle. Önce yuvayı cihaza yaz. Ardından Atamalar’da Makro’yu ve tekrar biçimini seçip atamayı ayrıca yaz.");
+        Topic("Birlikte yaz","Makroyu taslağa ekle ve Atamalar’dan bir tuşa bağla. Farklar → Tümünü incele ile değişen atamaları, makroları ve ışıkları tek onayla yaz. İşlemden sonra Farklar’dan toplu yazmayı geri alabilirsin.");
         Topic("Seçili atamayı yaz","Atamalar’da tuşu veya düğme hareketini seç. Taslağa işle → Yazmayı incele ile eski ve yeni işlevi karşılaştır. Yalnız bu atamayı yaz tek seferlik izin verir. Makro içeriği, ışıklar ve diğer atamalar korunur.");
         Topic("Tuş testi","Cihaz → Tuş testi yalnız ön planda çalışır. Sayısal tuşları sırayla veya rastgele dene. Düğmelerin mevcut medya komutları Windows’ta çalışır, testte düğmelere dokunma.");
         Topic("Geri alma","Her yazımda etkin profil yedeklenir. Son yazımı Cihaz bölümünden geri alabilirsin. Bağlantı kesilirse önce yeniden oku. Yedeklerde özel tuş dizileri bulunabilir.");
@@ -170,8 +173,10 @@ internal partial class Editor
 
         if(changed) {
             panel.Children.Add(Space(5));
-            if(next.Type==96 && (Pad.Macros[next.A].Count==0 || !Pad.Macros[next.A].SequenceEqual(live.Profile.Macros[next.A])))
+            if(next.Type==96 && Pad.Macros[next.A].Count==0)
                 panel.Children.Add(ActionButton($"Önce M{next.A} makrosunu düzenle",()=>{macro=next.A; Go(1);}));
+            else if(next.Type==96 && !Pad.Macros[next.A].SequenceEqual(live.Profile.Macros[next.A]))
+                panel.Children.Add(Primary("Makro ve atamayı birlikte incele",()=>Go(7)));
             else if(SingleKey.Supported(next) && !Local.Locked(selected))
                 panel.Children.Add(Primary("Yazmayı incele",async()=>await Transfer(selected,false)));
             else panel.Children.Add(Notice("Bu atama yalnız taslakta kullanılabilir."));

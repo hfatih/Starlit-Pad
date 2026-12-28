@@ -12,15 +12,14 @@ internal partial class Editor
     private bool ShowStripes=>tab==2 && (stripePreview || Pad.Mode==6);
     private byte[]? StripePreset=>MatchesProfile?live!.Presets.GetValueOrDefault(6):null;
 
-    // Paket V101 0x2A10–0x2AD6, ilk kare. Cihaz 32 sanal konumdan ilk 12'sini gösteriyor.
-    // 0x117A'daki seviye tablosu, 0x2A4C'deki otomatik renk adımı.
+    // V101 denemesinde tüm LED'ler sabit yandı. Otomatik palet rengi temsili.
     private static Color StripeTone(int index,byte[]? preset)
     {
-        if(index is <0 or >=12 || index%2==0) return Colors.Black;
+        if(index is <0 or >=12) return Colors.Black;
         ReadOnlySpan<byte> levels=[47,79,127,175,255];
         bool valid=preset is [1,0,6,<=4,<=2,<=1,<=1,_,_,_,_];
         bool auto=!valid || preset![7]==7;
-        byte hue=auto?(byte)(3*(index%8)):preset![8];
+        byte hue=auto?(byte)0:preset![8];
         byte sat=auto?(byte)255:preset![9];
         byte value=levels[valid?preset![3]:4];
         // Renk dönüşümü yaklaşık. Firmware'deki 0–6 paletinde hazır renk numaraları kullanılır.
@@ -39,11 +38,11 @@ internal partial class Editor
         var badge=Text(Pad.Mode==6?"Taslakta":open?"Önizleme açık":"Önizle",12,open?Blue:Muted,true);
         var emblem=Row();
         for(int i=0;i<4;i++) {
-            var color=i%2==0?"#525A63":i==1?"#FF623F":"#FF994A";
+            var color="#FF6559";
             var stripe=Box(null,color,1.5);stripe.Width=4;stripe.Height=17;
             emblem.Children.Add(stripe);emblem.Children.Add(Space(3));
         }
-        var heading=Row(emblem,Space(9),Text("Şeritler",14,Ink,true),Space(9),Text("06",12,Muted,false,true));
+        var heading=Row(emblem,Space(9),Text("Efekt 06",14,Ink,true));
         var btn=ActionButton(ArrangeParts(badge,Dock.Right,heading),()=>{
             if(colorPending) {
                 MessageBox.Show(Owner!,"Önce düzenlediğin rengi uygula veya geri al.","Starlit Pad");
@@ -55,15 +54,15 @@ internal partial class Editor
         },open?"#293526":White,Ink,open?"#68873B":Line);
         btn.HorizontalContentAlignment=HorizontalAlignment.Stretch;
         btn.Margin=new(3,4,3,1);btn.Padding=new(12,9,12,9);
-        btn.ToolTip=Pad.Mode==6?"Taslakta seçili efekt":"Taslaktaki ışığı değiştirmeden ilk kareyi göster.";
-        System.Windows.Automation.AutomationProperties.SetName(btn,"Şeritler");
+        btn.ToolTip=Pad.Mode==6?"Taslakta seçili efekt":"Taslaktaki ışığı değiştirmeden önizle.";
+        System.Windows.Automation.AutomationProperties.SetName(btn,"Efekt 06");
         return btn;
     }
     private StackPanel StripePanel()
     {
         var raw=StripePreset;
-        var panel=Stack(Space(15),Text("İlk kare",17,Ink,true),Space(6),
-            Hint("Desen ikinci ve dördüncü sütunu aydınlatıyor. Renkler yaklaşık gösterilir."),Rule());
+        var panel=Stack(Space(15),Text("Sabit görünüm",17,Ink,true),Space(6),
+            Hint("V101’de tüm tuşların sabit yandığı gözlendi. Otomatik paletin rengi temsili."),Rule());
         if(raw!=null) {
             panel.Children.Add(Stack(
                 ArrangeParts(Text("USB   ·   06",12,Blue,true,true),Dock.Right,Caption("Cihazdan okundu")),Space(11),
@@ -73,7 +72,7 @@ internal partial class Editor
                 ArrangeParts(Text(raw[4].ToString(),13,Ink,true,true),Dock.Right,Hint("Hız alanı")),Space(13),
                 Text(string.Join(" ",raw.Select(b=>b.ToString("X2"))),12,Muted,false,true)));
         } else panel.Children.Add(Hint("Önayar okunamadı. Örnek renklerle gösteriliyor."));
-        panel.Children.Add(Stack(Rule(),Hint("Bu önayar SDTech menüsünde yok. Şeritler adını ilk kareye göre verdik. Fiziksel görünümü henüz doğrulanmadı.")));
+        panel.Children.Add(Stack(Rule(),Hint("Bu önayar SDTech menüsünde görünmez. USB üzerinden yalnız cihazın kendi 06 ayarı gönderilir.")));
         if(PadEdit.StripeRecord(raw)) {
             if(Pad.Mode!=6 || Pad.Hsv.Any(b=>b!=255) || Pad.Brightness!=raw![3] ||
                 Pad.Speed!=raw[4] || Pad.SingleColor!=false) {

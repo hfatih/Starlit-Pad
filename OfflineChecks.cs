@@ -92,6 +92,16 @@ internal partial class Editor
         editor.LoadDevice(sample);
         editor.Pad.Keys[key]=new(32,1,6,0);
         editor.Pad.Keys[17]=new(48,233,0,0);
+        editor.Go(7);
+        editor.CaptureTestView("TopluIncele");
+        editor.CaptureTestView("TopluDar",960,560);
+        Require(Find<Button>(editor).Single(b=>Equals(b.Content,"Tümünü incele")).IsEnabled &&
+            !Device.Writable,"Toplu yazma incelemesi");
+        var batch=editor.PrepareBatch(editor.Differences());
+        editor.Content=editor.BatchPreview(batch,false,Ui.ActionButton("Vazgeç",null),()=>throw new Exception());
+        editor.CaptureTestView("TopluOnay",500,510);
+        Require(batch.Rows.Length==2 && !Find<Button>(editor).Single(b=>Equals(b.Content,"2 değişikliği yaz")).IsDefault &&
+            !Device.Writable,"Toplu işlem varsayılan onay değil");
         editor.selected=key;
         editor.Go(0);
         editor.CaptureTestView("SeciliTus");
@@ -156,8 +166,9 @@ internal partial class Editor
         }
         editor.Go(15);editor.CaptureTestView("DonanimTestleri",960,560);
         editor.Go(2);editor.SelectEffect(6,true);
-        Require(editor.Pad.Mode==6 && PadEdit.Lighting(image,editor.Pad).Global && !Device.Writable,"Şeritler taslağı");
-        editor.CaptureTestView("SeritlerTaslak");
+        Require(editor.Pad.Mode==6 && PadEdit.Lighting(image,editor.Pad).Global && !Device.Writable,"Efekt 06 taslağı");
+        Require(Enumerable.Range(0,12).All(i=>StripeTone(i,editor.StripePreset).R>0),"06 tüm tuşlarda sabit");
+        editor.CaptureTestView("Efekt06Taslak");
         editor.Go(16);editor.CaptureTestView("Bakim",960,560);
         if(editor.Library.Templates.Length==6) {
             var prior=editor.Pad.Serialize();
@@ -167,6 +178,6 @@ internal partial class Editor
             editor.PrepareDraft(reset,"Test");editor.RevertDraft();
             Require(editor.Pad.Serialize()==prior && !Device.Writable,"Başlangıç taslağı geri alma");
         }
-        File.WriteAllText("offline-check.txt",$"OK · {PadModel.All.Length} model, {12-Enumerable.Range(0,12).Count(local.LedLocked)} tek LED ve geri alma, atama kilidi, doğrulanmış ham yedek, Şeritler 06, 3 basma ve bırakma, 6 yön, 9 hücre ve tek atama adresi, oturum sayaçları, yeniden bağlantı, sanal USB, tek atama, kesintide salt okumaya dönüş, yönler, {map.Count} fiziksel tuş eşlemesi, taslak denetimi, engelli içe aktarma ve genel sürüm varsayılanları. {local.LockedKeys.Length} kilitli tuş, {local.ReservedMacros.Length} kilitli makro. USB bağlantısı açılmadı.");
+        File.WriteAllText("offline-check.txt",$"OK · {PadModel.All.Length} model, {12-Enumerable.Range(0,12).Count(local.LedLocked)} tek LED ve geri alma, atama kilidi, doğrulanmış ham yedek, Efekt 06, 3 basma ve bırakma, 6 yön, 9 hücre ve tek atama adresi, oturum sayaçları, yeniden bağlantı, sanal USB, tek onayla karma yazma, her pakette kesinti ve geri alma, kilitli LED koruması, tek atama, kesintide salt okumaya dönüş, yönler, {map.Count} fiziksel tuş eşlemesi, taslak denetimi, engelli içe aktarma ve genel sürüm varsayılanları. {local.LockedKeys.Length} kilitli tuş, {local.ReservedMacros.Length} kilitli makro. USB bağlantısı açılmadı.");
     }
 }

@@ -42,7 +42,9 @@ Select a key, dial centre or direction arrow under **Atamalar**. Choose the acti
 
 **Yazmayı incele** compares one assignment against the active device profile. **Yalnız bu atamayı yaz** confirms that single change. In read-only mode this grants one-time permission. Reloading a device profile returns the app to read-only mode.
 
-**Aydınlatma** lets you preview effects and paint individual LEDs. A single LED can be sent separately when both profiles use **Tuşa özel**. The **Şeritler (06)** preview shows a first frame. **Donanım testleri** checks physical input. Windows still acts on assigned media commands during tests.
+**Farklar → Tümünü incele** previews a batch of assignments, macros and lighting changes before a single confirmation. The app backs up the active profile and verifies each step. Locked keys and their stored colours stay out of the batch. A disconnect can leave partial changes.
+
+**Aydınlatma** lets you preview effects and paint individual LEDs. A single LED can be sent separately when both profiles use **Tuşa özel**. The **Efekt 06** preview shows steady lights with illustrative colours. **Donanım testleri** checks physical input. Windows still acts on assigned media commands during tests.
 
 > [!WARNING]
 > USB writes were tested in a simulator. Results on hardware and persistence after a power cycle remain unverified. Back up the active profile first. Keep the device connected and the profile unchanged during writes. There is no firmware flasher.

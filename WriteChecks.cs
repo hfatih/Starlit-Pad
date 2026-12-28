@@ -3,7 +3,7 @@ using System.IO;
 namespace StarlitPad;
 
 // Bu testte USB akışı yok. Raporları byte dizisindeki sanal bir profil işler.
-internal static class WriteChecks
+internal static partial class WriteChecks
 {
     private static void Test(bool pass,string name) {
         if(!pass) throw new Exception("Sanal cihaz · "+name);
@@ -85,6 +85,7 @@ internal static class WriteChecks
         var fake=new Simulator(seed);
         Test(seed.Same(fake.Read()),"Başlangıç");
         var normal=Sample();
+        CheckBatch(normal);
         var raw=normal.Raw.ToArray();
         byte[] preset=[1,0,6,4,2,0,0,7,255,255,255];
         preset.CopyTo(raw,175);

@@ -65,7 +65,7 @@ internal partial class Editor : ContentControl
     {
         Device.LockWrites();
         LocalSettings.For(image.Profile.Spec).CheckDraft(image.Profile,null);
-        undo=null;undoEdit=null;
+        undo=null;undoEdit=null;lastBatch=null;
         if(monitorFailures>=3) monitorSettings=true;
         monitorFailures=0;
         live=image;attachedId=image.Profile.Spec.Id;
