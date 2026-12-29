@@ -54,6 +54,7 @@ internal partial class Editor
             File.WriteAllText(temp,json);
             if(Profile.Parse(File.ReadAllText(temp)).Serialize()!=json) throw new IOException();
             File.Move(temp,file,overwrite);
+            if(File.ReadAllText(file)!=json) throw new IOException("Dosya kayıttan sonra doğrulanamadı.");
         } finally {if(File.Exists(temp)) File.Delete(temp);}
     }
     private void SaveLocal(int index)

@@ -66,6 +66,7 @@ internal partial class Editor
             list.Children.Add(Stack(Notice("Boşaltılacak yuvalar · "+string.Join(", ",names)),Space(8)));
         }
         if(plan.Global) list.Children.Add(Stack(Hint("Genel efekt tüm tuşların görünümünü etkiler."),Space(7)));
+        if(reverse) list.Children.Add(Stack(Hint("Yalnız cihaz geri alınır. Düzenleyici ve iki dosya son kaydı korur."),Space(7)));
         if(!reverse && job.Skipped>0) list.Children.Add(Stack(Hint($"{job.Skipped} renk değişikliği yalnız taslakta kalacak."),Space(7)));
         if(!reverse && job.Rows.Any(r=>r.Page==0 && Pad.Keys[r.Index].Type==64))
             list.Children.Add(Stack(Notice("Sistem tuşları bilgisayarı kapatabilir veya uykuya alabilir."),Space(8)));
@@ -112,13 +113,13 @@ internal partial class Editor
             lastBatch=null;
             if(reverse) {
                 dirty=true;
-                status="Cihaz önceki ayarlara döndü. Taslağın korunuyor.";
+                status="Cihaz önceki ayarlara döndü. Düzenleyici ve dosyalar değişmedi.";
             } else {
                 lastBatch=job with {Plan=job.Plan.Reverse()};
                 if(job.Skipped==0 && Pad.Name==live.Profile.Name && Differences().Count==0) dirty=false;
                 status=$"P{Pad.Active+1} · {job.Rows.Length} değişiklik cihaza kaydedildi ve doğrulandı."+
                     (job.Skipped>0?$" {job.Skipped} renk gönderilmedi.":"");
-                if(saveLocal) SaveVerifiedProfile(ProfileFolder,job.Skipped);
+                if(saveLocal) SaveVerifiedProfile(ProfileFolder,job.Skipped,job.Rows.Length);
             }
         } catch(Exception e) {
             DetachPad();status="Toplu işlem durdu. Cihazı yeniden oku.";

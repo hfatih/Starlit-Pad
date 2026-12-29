@@ -40,7 +40,7 @@ internal partial class Editor
         return PrepareBatch(Differences());
     }
 
-    private void SaveVerifiedProfile(string folder,int skipped)
+    private void SaveVerifiedProfile(string folder,int skipped,int written=0)
     {
         int number=Pad.Active+1;
         try {
@@ -57,7 +57,8 @@ internal partial class Editor
                 return;
             }
             dirty=skipped>0;
-            status=$"P{number} · Cihaz doğrulandı. Yerel profil ve son JSON kaydedildi."+
+            string result=written==0?"Cihaz güncel.":$"{written} değişiklik cihaza yazıldı.";
+            status=$"P{number} · {result} Yerel profil ve son JSON doğrulandı."+
                 (skipped>0?$" {skipped} renk sadece düzenleyicide kaldı.":"");
         } catch(Exception e) when(e is IOException or UnauthorizedAccessException or InvalidDataException) {
             dirty=true;

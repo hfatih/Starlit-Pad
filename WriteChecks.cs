@@ -8,7 +8,7 @@ internal static partial class WriteChecks
     private static void Test(bool pass,string name) {
         if(!pass) throw new Exception("Sanal cihaz · "+name);
     }
-    private sealed class Simulator(PadImage seed)
+    internal sealed class Simulator(PadImage seed)
     {
         private readonly byte[] memory=seed.Raw.ToArray();
         public readonly List<byte[]> Trace=[];

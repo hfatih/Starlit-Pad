@@ -55,7 +55,7 @@ Aynı ad farklı USB kimliklerinde kullanılabilir. Windows’ta algılanan kiml
 - **Profiller** bölümünde altı yerel kopya tutabilirsin. Yerel dosyalar, yedekler ve USB raporları özel bilgiler içerebilir. Hata bildirirken bunları paylaşma.
 
 > [!WARNING]
-> RGB, düğme, makro, pad komutu ve profil yazma işlemleri sanal cihazda sınandı. Fiziksel çıktı ve güç kesildikten sonra kalıcılık henüz doğrulanmadı. Önce yedek al. Yazma sırasında kabloyu çıkarma veya profili değiştirme. Uygulama firmware yüklemez.
+> Bir K12HUBN3 V101 üzerinde tuş ataması, düğme yönü, iki adımlı makro ve tek LED rengi birlikte yazılıp USB’den doğrulandı. Geri almada 4.292 bayt ve altı ışık önayarı başlangıçla eşleşti. Deneme, makroyu çalıştırmayı veya güç kesildikten sonra kalıcılığı kapsamıyor. Önce yedek al. Yazma sırasında kabloyu çıkarma veya profili değiştirme. Uygulama firmware yüklemez.
 
 ## Kaynaktan çalıştır
 

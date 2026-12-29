@@ -47,7 +47,7 @@ Select a key, dial centre or direction arrow under **Atamalar**. Choose an actio
 **Aydınlatma** lets you preview effects and paint individual LEDs. A single LED can be sent separately when both profiles use **Tuşa özel**. The **Efekt 06** preview shows steady lights with illustrative colours. **Donanım testleri** checks physical input. Windows still acts on assigned media commands during tests.
 
 > [!WARNING]
-> USB writes were tested in a simulator. Results on hardware and persistence after a power cycle remain unverified. Back up the active profile first. Keep the device connected and the profile unchanged during writes. There is no firmware flasher.
+> A batch containing a key assignment, a dial direction, a two-step macro and a single LED colour was written to one K12HUBN3 V101 and verified over USB. Undo restored all 4,292 bytes and six lighting presets. Macro playback and persistence after a power cycle remain unverified. Back up the active profile first. Keep the device connected and the profile unchanged during writes. There is no firmware flasher.
 
 Local backups, drafts, macros and USB reports may contain private data. Keep them out of public issues. No SDTech software or firmware is bundled.
 

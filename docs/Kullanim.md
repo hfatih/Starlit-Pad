@@ -2,7 +2,7 @@
 
 Türkçe Windows düzenleyicisi. SDINNOVATION SIDE-KEYBOARD K12HUBN3, USB 0819:D18A ve firmware 101 için hazırlanmıştır. Windows 10 ve 11 x64 paketleri .NET 10 çalışma zamanını içerir.
 
-**Düğme, RGB, pad işlevleri, profil geçişi, makro ve makro bağlantısı yazımı deneysel.** Raporlar sanal cihazda sınandı. Yeni ayarların fiziksel çıktısı, kısmi makro yazımı ve güç kesildikten sonra kalıcılık henüz doğrulanmadı.
+**USB yazımı deneysel.** K12HUBN3 V101 üzerinde tuş, düğme yönü, iki adımlı makro ve tek LED rengi aynı işlemde yazılıp USB’den geri okundu. Makronun fiziksel çalışması, profil geçişi ve güç kesintisi sonrası kalıcılık bu testin kapsamı dışındadır.
 
 ## Başlangıç
 
@@ -25,11 +25,13 @@ Cihaz zaten güncelse uygulama tekrar yazmadan profili okur. Geri okuma başarı
 1. Etkin profili oku. Birkaç tuşu düzenlerken her hedef değişiminden önce **Seçimi uygula** ile seçimi koru. Son tuşta doğrudan **Cihaza kaydet** yeterli. Önce incelemek istiyorsan son seçim için de **Seçimi uygula** düğmesine bas.
 2. **Farklar → Tümünü incele** ile eski ve yeni değerleri karşılaştır. İşlem yalnız eşleşen K12HUBN3 V101 ve etkin profil için kullanılabilir. Onay ekranında **Vazgeç** başlangıçta odaktadır. Cihaz sekmesinde ayrıca izin açman gerekmez.
 3. Sayıyı kontrol edip yazma düğmesine bas. Uygulama etkin profilin yedeğini alır, değişen makroları boş alana yazar ve doğrular. Ardından atamalar, boşaltılacak yuvalar ve ışıklar işlenir. Her adımda ayarlar yeniden okunur. İşlem bitince salt okuma açılır.
-4. Bağlantı ve cihazdaki değerler değişmediyse **Farklar → Toplu yazmayı geri al** ile önceki cihaz durumuna dönebilirsin. Düzenlediğin taslak korunur.
+4. Bağlantı ve cihazdaki değerler değişmediyse **Farklar → Toplu yazmayı geri al** ile önceki cihaz durumuna dönebilirsin. Düzenleyici ve bilgisayardaki dosyalar bu işlemde değişmez. Geri alınan ayarları dosyalara da geçirmek için önce **Cihazdan oku**, ardından **Cihaza kaydet** seç. Yeniden okumadan kaydedersen düzenleyicideki değişiklikler tekrar cihaza yazılır.
 
 Yerel kilitler toplu yazmada her zaman geçerlidir. Tekil düzenlemeye izin verilen kilitli tuşların LED renkleri de toplu işleme alınmaz. Tuş renkleri yalnız **Tuşa özel** modunda iletilir. Gönderilmeyen renkler taslakta kalır. Genel efekt tüm tuşların görünümünü etkileyebilir. Yeni bir boş makro bağlantısı, uyumsuz bir komut veya yetersiz bellek varsa yazma başlamaz.
 
-**Kesinti riski** · Bu işlem birden çok USB paketi kullanır. Uygulama tanıdığı değişiklikleri hata durumunda ters sırayla geri almayı dener. Fiziksel bağlantı koparsa veya beklenmeyen veri görülürse işlem yarım kalabilir. Cihazı tekrar oku, yedeği taslakta aç ve farkları kontrol et. Toplu yazma ve geri alma sanal cihazda sınanmıştır.
+**Kesinti riski** · Bu işlem birden çok USB paketi kullanır. Uygulama tanıdığı değişiklikleri hata durumunda ters sırayla geri almayı dener. Fiziksel bağlantı koparsa veya beklenmeyen veri görülürse işlem yarım kalabilir. Cihazı tekrar oku, yedeği taslakta aç ve farkları kontrol et. Kesinti senaryoları sanal cihazda sınandı.
+
+**Donanım testi** · 0.18.1 kayıt yoluyla tek bir cihazda beş USB komutu gönderildi. Önce makro adımları ve yuva adresi, ardından iki atama ve tek LED yazıldı. İki ayrı test dosyası geri okunan ayarlarla eşleşti. Ters sıradaki beş komuttan sonra 4.292 baytlık profil ve altı ışık önayarı başlangıçla aynıydı. Geri alınan profil tekrar okundu ve iki test dosyası da doğrulandı. 0.18.2 sürümü ayrıca her JSON dosyasını son konumundan okuyup beklenen içerikle karşılaştırır.
 
 ## Taslak denetimi ve fiziksel test
 

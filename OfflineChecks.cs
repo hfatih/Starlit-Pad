@@ -97,6 +97,34 @@ internal partial class Editor
             direct.LoadDevice(sample);
             direct.StoreLocal(folder,1,false);
             var untouched=File.ReadAllText(otherFile);
+            var rgbSeed=sample.Raw.ToArray();
+            rgbSeed[177]=5;
+            var startImage=Device.ReadBackup(rgbSeed);
+            var device=new WriteChecks.Simulator(startImage);
+            direct.LoadDevice(startImage);
+            direct.Pad.Macros[slot]=[new(2,true,225,35),new(2,false,225,0)];
+            direct.Pad.Keys[key]=new(96,(byte)slot,1,0);
+            direct.Pad.Keys[17]=new(48,233,0,0);
+            direct.Pad.Colors[key]="36BAF0";
+            var mixed=direct.DirectChanges()??throw new InvalidDataException("Karma kayıt hazırlanamadı.");
+            Require(mixed.Rows.Length==4 && mixed.Skipped==0,"Karma kayıt kapsamı");
+            var written=mixed.Plan.Execute(device.Read,device.Send);
+            direct.live=written;
+            direct.SaveVerifiedProfile(folder,0,mixed.Rows.Length);
+            Require(device.Trace.Count==5 && written.Profile.Serialize()==direct.Pad.Serialize() &&
+                File.ReadAllText(activeFile)==written.Profile.Serialize() &&
+                File.ReadAllText(recentFile)==written.Profile.Serialize() &&
+                direct.status.Contains("4 değişiklik") && !direct.dirty,"Karma kayıtta iki JSON doğrulandı");
+            var restored=mixed.Plan.Reverse().Execute(device.Read,device.Send);
+            Require(device.Trace.Count==10 && restored.Same(startImage) &&
+                File.ReadAllText(activeFile)==written.Profile.Serialize() &&
+                File.ReadAllText(recentFile)==written.Profile.Serialize(),"Geri alma yalnız cihazı etkiledi");
+            direct.LoadDevice(restored);
+            direct.SaveVerifiedProfile(folder,0);
+            Require(File.ReadAllText(activeFile)==startImage.Profile.Serialize() &&
+                File.ReadAllText(recentFile)==startImage.Profile.Serialize() &&
+                File.ReadAllText(otherFile)==untouched,"Geri alınmış profil iki dosyayla eşleşti");
+            direct.LoadDevice(sample);
             direct.Pad.Name="Deneme";
             direct.Pad.Colors[key]="ABCDEF";
             direct.SaveVerifiedProfile(folder,1);
